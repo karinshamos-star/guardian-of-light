@@ -16,3 +16,5 @@ footer{position:fixed;right:27px;left:27px;bottom:14px;display:flex;justify-cont
 
 .advancing { text-align: center; letter-spacing: .4em; opacity: .6; animation: advancing-pulse 1.2s ease-in-out infinite; }
 @keyframes advancing-pulse { 50% { opacity: .2; } }
+
+.card__position { display: block; margin-bottom: 4px; color: #e6c77f; font-size: 12px; }

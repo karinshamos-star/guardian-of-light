@@ -108,7 +108,7 @@ function renderReading(command) {
     const article = document.createElement("article");
     article.className = "card";
     article.style.animationDelay = `${index * 160}ms`;
-    article.innerHTML = `<h3>${section.card}</h3><p>${section.text}</p>`;
+    article.innerHTML = `<span class="card__position">${section.position}</span><h3>${section.card}</h3><p>${section.text}</p>`;
     cardsRoot.appendChild(article);
   });
   $("#action").textContent = result.grounded_action || "";
