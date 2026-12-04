@@ -18,6 +18,7 @@ def run_reading(
     conversation_context: list[ConversationTurn] | None = None,
     language: Literal["he", "en"] = "he",
     seed: str | None = None,
+    allow_clarification: bool = True,
 ) -> ReadingOutcome:
     """The Runtime Orchestrator (Guardian Engine Contracts v1.0, §10).
 
@@ -29,6 +30,10 @@ def run_reading(
         conversation_context=conversation_context or [],
         language=language,
     ))
+
+    if dna.clarification_required and not allow_clarification:
+        # The visitor already answered a clarification: read with what we have instead of asking again.
+        dna = dna.model_copy(update={"clarification_required": False, "clarification_reason": None, "clarification_question": None})
 
     if dna.clarification_required:
         return ReadingOutcome(

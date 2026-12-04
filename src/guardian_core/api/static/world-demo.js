@@ -1,7 +1,6 @@
 "use strict";
 
 const $ = (s) => document.querySelector(s);
-const sceneLabel = $("#sceneLabel");
 const luminaMessage = $("#luminaMessage");
 const loading = $("#loading");
 const error = $("#error");
@@ -95,26 +94,56 @@ function renderInteraction(command) {
 
 }
 
+// The reading opens card by card: all cards lie face down, each tap turns one over and
+// tells only its story. The takeaway and the way onward appear once all are open.
 function renderReading(command) {
   const result = command.payload && command.payload.reading;
   if (!result || result.status !== "completed") {
     readingContent.hidden = true;
-    return;
+    return false;
   }
 
+  const sections = result.sections || [];
   const cardsRoot = $("#cards");
+  const story = $("#cardStory");
+  const after = $("#afterReading");
+  const opened = new Set();
   cardsRoot.innerHTML = "";
-  (result.sections || []).forEach((section, index) => {
-    const article = document.createElement("article");
-    article.className = "card";
-    article.style.animationDelay = `${index * 160}ms`;
-    article.innerHTML = `<span class="card__position">${section.position}</span><h3>${section.card}</h3><p>${section.text}</p>`;
-    cardsRoot.appendChild(article);
+  story.textContent = "הקלפים מונחים לפניך. אפשר לפתוח אותם אחד אחד, בקצב שלך.";
+  after.hidden = true;
+  interactionEl.hidden = sections.length > 0;
+
+  sections.forEach((section, index) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "card";
+    card.style.animationDelay = `${index * 220}ms`;
+    card.setAttribute("aria-label", `לפתוח: ${section.position}`);
+    card.innerHTML = `
+      <span class="card__inner">
+        <span class="card__back" aria-hidden="true">✦</span>
+        <span class="card__face" aria-hidden="true">${section.card}</span>
+      </span>
+      <span class="card__position">${section.position}</span>`;
+    card.addEventListener("click", () => {
+      card.classList.add("is-open");
+      card.setAttribute("aria-label", `${section.position}: ${section.card}`);
+      cardsRoot.querySelectorAll(".is-current").forEach((el) => el.classList.remove("is-current"));
+      card.classList.add("is-current");
+      story.textContent = section.text;
+      opened.add(index);
+      if (opened.size === sections.length) {
+        after.hidden = false;
+        interactionEl.hidden = false;
+      }
+    });
+    cardsRoot.appendChild(card);
   });
   $("#action").textContent = result.grounded_action || "";
   $("#reflection").textContent = result.reflection_question || "";
   $("#closing").textContent = result.closing || "";
   readingContent.hidden = false;
+  return true;
 }
 
 function renderCommand(command) {
@@ -125,13 +154,13 @@ function renderCommand(command) {
   chaining = passthrough;
   if (!collapsed) {
     luminaMessage.textContent = command.guide.dialogue || "";
-    sceneLabel.textContent = command.world ? command.world.guide_activity || "" : "";
   }
   command = collapsed
     ? { ...command, interaction: { ...command.interaction, auto_advance_seconds: 0.3 } }
     : command;
-  renderReading(command);
+  interactionEl.hidden = false;
   renderInteraction(command);
+  renderReading(command);
 }
 
 async function sendAction(action, payload) {
@@ -145,6 +174,15 @@ async function sendAction(action, payload) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action, payload }),
     });
+    // Sessions live in server memory, so a restart loses them: open a new one instead of failing.
+    if (response.status === 404) {
+      chaining = false;
+      readingContent.hidden = true;
+      await start();
+      error.textContent = "השיחה הקודמת נסגרה, אז פתחתי את השער מחדש.";
+      error.hidden = false;
+      return;
+    }
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "הפעולה לא הושלמה.");
     renderCommand(data.command);

@@ -188,3 +188,14 @@ def test_unknown_method_rejected():
         assert session.state is WorldState.METHOD_CHOICE
     else:
         raise AssertionError("unknown method accepted")
+
+
+@pytest.mark.parametrize("question,answer", [("מה", "לא יודעת"), ("עזרה", "משהו"), ("אני רוצה לעזוב", "לא יודעת")])
+def test_clarification_is_asked_at_most_once_even_if_answer_stays_vague(question, answer):
+    session = _session_at_reading(question=question)
+    command = session.apply(WorldAction.COMPLETE_READING, {"seed": "loop"})
+    assert command.interaction.input_key == "question"
+    session.apply(WorldAction.ASK_QUESTION, {"question": answer})
+    session.apply(WorldAction.COMPLETE_READING, {"seed": "loop"})
+    assert session.state is WorldState.REFLECTION
+    assert session.reading_result.status == "completed"

@@ -73,6 +73,7 @@ class WorldSession:
     method: str | None = None
     full_name: str | None = None
     birth_date: date | None = None
+    clarification_asked: bool = False  # at most one clarification per question
 
     def command(self) -> ExperienceCommand:
         self.sequence += 1
@@ -116,6 +117,8 @@ class WorldSession:
             # and the stale clarification result must be cleared so the flow can advance.
             self.question = f"{self.question} {question}".strip() if awaiting_clarification and self.question else question
             self.reading_result = None
+            if self.state is WorldState.QUESTION:
+                self.clarification_asked = False
         elif action is WorldAction.CHOOSE_METHOD:
             method = str(payload.get("option_id", "")).strip()
             if method not in METHODS:
@@ -125,8 +128,10 @@ class WorldSession:
                 target = WorldState.NUMEROLOGY_NAME
 
         if action is WorldAction.COMPLETE_READING:
-            outcome = run_reading(question=self.question or "", seed=payload.get("seed"))
+            outcome = run_reading(question=self.question or "", seed=payload.get("seed"),
+                                  allow_clarification=not self.clarification_asked)
             self.reading_result = project_reading_result(outcome)
+            self.clarification_asked = True
             if outcome.status == "completed":
                 self.state = target
                 self._apply_world_effects(action)

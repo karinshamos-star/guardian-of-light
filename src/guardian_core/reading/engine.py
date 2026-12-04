@@ -58,10 +58,10 @@ def _knowledge_package() -> KnowledgePackage | None:
 
 def _format_card_text(card, essence: str, light: str, shadow: str, reversed_text: str) -> str:
     if card.orientation == "reversed":
-        return f"{card.name_he} מופיע בצורה הפוכה. {essence.strip()} בהיפוך הזה: {reversed_text.strip()}"
+        return f"{card.name_he}, והפעם הפוך. {essence.strip()} כרגע זה אולי נראה כך: {reversed_text.strip()}"
     return (
-        f"{card.name_he} מופיע בצורה ישרה. {essence.strip()} "
-        f"הביטוי המחזק שלו: {light.strip()} ובצד הצל: {shadow.strip()}"
+        f"{card.name_he}. {essence.strip()} "
+        f"מה שיכול לתמוך בך כאן: {light.strip()} ומה שכדאי לשים לב אליו: {shadow.strip()}"
     )
 
 
