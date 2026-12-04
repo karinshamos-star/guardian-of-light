@@ -102,7 +102,8 @@ Before `ARRIVAL`'s command is generated, the system silently checks: does this s
 **[Decision — Karina, `/world-demo`]**
 - `AVATAR_SELECTION` had no effect on anything the user experiences, so it is no longer reachable: `ARRIVAL --begin--> LIBRARY_ENTRANCE`. The state and `choose_avatar` action remain defined for contract compatibility.
 - Intent: the user arrives with a question, and then *chooses what kind of answer she wants*. After `QUESTION`, Lumina offers the method (`METHOD_CHOICE`): **Tarot** or **Numerology**. Kabbalah is not offered yet — it has no calculation or content pipeline.
-- Tarot continues as before (`READING`, including the clarification loop).
+- Tarot goes to `READING`, which advances on its own into the reading.
+- **[Decision — Karina]** `/world-demo` never asks for clarification: the reading uses what the visitor wrote. This supersedes the `READING → READING` clarification loop described in §3.1 and §3.3 for this client; `/v1/readings` is unchanged.
 - Numerology asks for full name in Hebrew (`NUMEROLOGY_NAME`) and birth date (`NUMEROLOGY_BIRTH`), computes the profile deterministically (`guardian_core.numerology`, Hebrew gematria, Revital Cohen cycle formulas from the registered sources), and goes straight to `REFLECTION`.
 - **Placeholder content:** the numerology wording (`numerology/reading.py`) is demo text written for flow testing, not authored knowledge. Replace it with knowledge entities.
 - Interaction contract: `choose_option` now sends `action = interaction.input_key` with payload `{option_id}`.

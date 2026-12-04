@@ -1,13 +1,15 @@
 "use strict";
 
 const $ = (s) => document.querySelector(s);
-const luminaMessage = $("#luminaMessage");
+const chat = $("#chat");
+const log = $("#log");
 const loading = $("#loading");
 const error = $("#error");
 const interactionEl = $("#interaction");
 const readingContent = $("#readingContent");
 
 let sessionId = null;
+let lastCommand = null;
 let autoAdvanceTimer = null;
 let chaining = false; // true while consecutive passthrough steps are being skipped through
 
@@ -31,6 +33,16 @@ function actionFor(interaction) {
   }
 }
 
+// One continuous conversation: Lumina's lines and the visitor's answers accumulate.
+function say(text, who) {
+  if (!text) return null;
+  const line = document.createElement("p");
+  line.className = `line line--${who}`;
+  line.textContent = text;
+  log.appendChild(line);
+  return line;
+}
+
 function renderInteraction(command) {
   clearTimeout(autoAdvanceTimer);
   interactionEl.innerHTML = "";
@@ -45,7 +57,7 @@ function renderInteraction(command) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = option.label;
-      button.addEventListener("click", () => sendAction(resolved.action, resolved.buildPayload(option.id)));
+      button.addEventListener("click", () => sendAction(resolved.action, resolved.buildPayload(option.id), option.label));
       wrap.appendChild(button);
     });
     interactionEl.appendChild(wrap);
@@ -63,7 +75,7 @@ function renderInteraction(command) {
       event.preventDefault();
       const value = form.querySelector("#questionInput").value.trim();
       if (!value) return;
-      sendAction(resolved.action, resolved.buildPayload(value));
+      sendAction(resolved.action, resolved.buildPayload(value), value);
     });
     interactionEl.appendChild(form);
     return;
@@ -131,6 +143,7 @@ function renderReading(command) {
       cardsRoot.querySelectorAll(".is-current").forEach((el) => el.classList.remove("is-current"));
       card.classList.add("is-current");
       story.textContent = section.text;
+      requestAnimationFrame(() => story.scrollIntoView({ block: "nearest", behavior: "smooth" }));
       opened.add(index);
       if (opened.size === sections.length) {
         after.hidden = false;
@@ -147,27 +160,31 @@ function renderReading(command) {
 }
 
 function renderCommand(command) {
+  lastCommand = command;
   const passthrough = Boolean(command.interaction && command.interaction.auto_advance_seconds);
   // Consecutive passthrough steps collapse into one: keep the first step's text on screen
   // and skip quickly through the rest, so only one message is shown before the next real input.
   const collapsed = passthrough && chaining;
   chaining = passthrough;
-  if (!collapsed) {
-    luminaMessage.textContent = command.guide.dialogue || "";
-  }
+  const line = collapsed ? null : say(command.guide.dialogue, "guide");
   command = collapsed
     ? { ...command, interaction: { ...command.interaction, auto_advance_seconds: 0.3 } }
     : command;
   interactionEl.hidden = false;
   renderInteraction(command);
-  renderReading(command);
+  const opened = renderReading(command);
+  // A new reading starts at Lumina's words above the cards; otherwise follow the latest line.
+  if (opened && line) chat.scrollTop = line.offsetTop - chat.offsetTop;
+  else chat.scrollTop = chat.scrollHeight;
 }
 
-async function sendAction(action, payload) {
+async function sendAction(action, payload, answer) {
   clearTimeout(autoAdvanceTimer);
   loading.hidden = false;
   error.hidden = true;
   interactionEl.innerHTML = "";
+  const echo = say(answer, "visitor");
+  chat.scrollTop = chat.scrollHeight;
   try {
     const response = await fetch(`/v1/world/sessions/${sessionId}/actions`, {
       method: "POST",
@@ -178,6 +195,7 @@ async function sendAction(action, payload) {
     if (response.status === 404) {
       chaining = false;
       readingContent.hidden = true;
+      log.innerHTML = "";
       await start();
       error.textContent = "השיחה הקודמת נסגרה, אז פתחתי את השער מחדש.";
       error.hidden = false;
@@ -187,6 +205,8 @@ async function sendAction(action, payload) {
     if (!response.ok) throw new Error(data.detail || "הפעולה לא הושלמה.");
     renderCommand(data.command);
   } catch (e) {
+    echo?.remove();
+    if (lastCommand && !lastCommand.interaction.auto_advance_seconds) renderInteraction(lastCommand);
     error.textContent = e.message;
     error.hidden = false;
   } finally {

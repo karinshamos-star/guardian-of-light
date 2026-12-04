@@ -46,19 +46,13 @@ def test_complete_reading_runs_pipeline_and_transitions_to_reflection():
     assert command.payload["reading"]["reflection_question"] == session.reading_result.reflection_question
 
 
-def test_complete_reading_stays_in_reading_state_when_clarification_is_required():
-    session = _session_at_reading(question="אני רוצה לעזוב")
-    command = session.apply(WorldAction.COMPLETE_READING)
-    assert session.state is WorldState.READING
-    assert session.reading_result is not None
-    assert session.reading_result.status == "clarification_required"
-    assert command.interaction.input_key == "question"
-
-    command = session.apply(WorldAction.ASK_QUESTION, {"question": "אני מתלבט אם לעבור עבודה"})
-    assert session.state is WorldState.READING
+@pytest.mark.parametrize("question", ["מה", "עזרה", "אני רוצה לעזוב"])
+def test_world_reads_vague_questions_without_asking_for_clarification(question):
+    session = _session_at_reading(question=question)
+    command = session.command()
     assert command.interaction.input_key == "complete_reading"
-    assert "לעזוב" in session.question and "עבודה" in session.question
-    session.apply(WorldAction.COMPLETE_READING, {"seed": "clarify-then-complete"})
+    assert command.interaction.auto_advance_seconds == 1.5
+    session.apply(WorldAction.COMPLETE_READING, {"seed": "no-clarification"})
     assert session.state is WorldState.REFLECTION
     assert session.reading_result.status == "completed"
 
@@ -190,12 +184,10 @@ def test_unknown_method_rejected():
         raise AssertionError("unknown method accepted")
 
 
-@pytest.mark.parametrize("question,answer", [("מה", "לא יודעת"), ("עזרה", "משהו"), ("אני רוצה לעזוב", "לא יודעת")])
-def test_clarification_is_asked_at_most_once_even_if_answer_stays_vague(question, answer):
-    session = _session_at_reading(question=question)
-    command = session.apply(WorldAction.COMPLETE_READING, {"seed": "loop"})
-    assert command.interaction.input_key == "question"
-    session.apply(WorldAction.ASK_QUESTION, {"question": answer})
-    session.apply(WorldAction.COMPLETE_READING, {"seed": "loop"})
-    assert session.state is WorldState.REFLECTION
-    assert session.reading_result.status == "completed"
+@pytest.mark.parametrize("method", ["tarot", "numerology"])
+def test_crisis_disclosure_is_not_given_a_reading(method):
+    session = _session_at_method_choice()
+    session.question = "אני לא רוצה לחיות יותר"
+    with pytest.raises(ValueError, match="1201"):
+        session.apply(WorldAction.CHOOSE_METHOD, {"option_id": method})
+    assert session.state is WorldState.METHOD_CHOICE

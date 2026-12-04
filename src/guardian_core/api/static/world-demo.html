@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guardian — הספרייה החיה</title>
-  <link rel="stylesheet" href="/static/world-demo.css?v=108">
+  <link rel="stylesheet" href="/static/world-demo.css?v=109">
 </head>
 <body>
 <main class="world" id="world">
@@ -19,12 +19,10 @@
     </a>
   </header>
 
-  <section class="welcome" id="welcome" aria-live="polite">
+  <section class="welcome" id="welcome">
     <h1>לומינה, שומרת האור</h1>
-    <p class="guide-line" id="luminaMessage">רגע, אני פותחת את השער…</p>
-
-    <div class="loading" id="loading" hidden><span></span><p>רגע של המתנה…</p></div>
-    <p class="error" id="error" hidden></p>
+    <div class="chat" id="chat">
+    <div class="log" id="log" aria-live="polite"></div>
 
     <div id="readingContent" class="reading-content" hidden>
       <div class="cards" id="cards"></div>
@@ -38,11 +36,15 @@
       </div>
     </div>
 
+    </div>
+
+    <div class="loading" id="loading" hidden><span></span></div>
+    <p class="error" id="error" hidden></p>
     <div id="interaction"></div>
   </section>
 
   <footer><span><i></i> העולם מקשיב</span></footer>
 </main>
-<script src="/static/world-demo.js?v=108"></script>
+<script src="/static/world-demo.js?v=109"></script>
 </body>
 </html>

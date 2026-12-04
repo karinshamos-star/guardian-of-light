@@ -26,3 +26,25 @@ footer{position:fixed;right:27px;left:27px;bottom:14px;display:flex;justify-cont
 @keyframes advancing-pulse { 50% { opacity: .2; } }
 
 .card__position { display: block; margin-top: 8px; color: #e6c77f; font-size: 12px; }
+
+/* One fixed stage: Lumina stands on the right, the conversation keeps the same place and size. */
+.world__background { right: 0; left: auto; width: min(100%, 87.5dvh); background: url('/static/assets/lumina-scene.jpg') center top / cover no-repeat; transform: none; animation: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%); }
+.world__shade { background: linear-gradient(0deg, rgba(4,5,15,.6), transparent 35%); }
+.topbar { justify-content: flex-end; padding: 18px clamp(16px,4vw,56px); }
+.welcome { position: absolute; top: 88px; bottom: 44px; left: clamp(16px,4vw,56px); width: min(540px, calc(100% - 32px)); max-width: none; max-height: none; margin: 0; padding: 22px 24px; display: flex; flex-direction: column; overflow: hidden; }
+.welcome h1 { font-size: 22px; color: var(--gold); padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.chat { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 14px 10px; scroll-behavior: smooth; scrollbar-width: thin; }
+.log { display: flex; flex-direction: column; gap: 10px; }
+.line { margin: 0; line-height: 1.7; font-size: 17px; animation: rise .5s both; }
+.line--guide { color: var(--ivory); }
+.line--visitor { align-self: flex-end; max-width: 85%; padding: 8px 14px; border-radius: 16px; background: rgba(169,121,232,.28); }
+.options { flex-direction: row; }
+.options button { flex: 1; text-align: center; }
+.loading { justify-content: center; margin: 0 0 10px; }
+.error { margin: 0 0 10px; }
+@media (max-width: 760px) {
+  .world__background { width: 100%; height: 46dvh; bottom: auto; -webkit-mask-image: linear-gradient(0deg, transparent, #000 45%); mask-image: linear-gradient(0deg, transparent, #000 45%); }
+  .welcome { top: 30dvh; bottom: 36px; left: 16px; }
+}
+
+@media (max-width: 760px) { .cards { gap: 10px; } .card { width: 104px; } .card__inner { height: 160px; } .card__face { font-size: 16px; padding: 8px; } .welcome { padding: 16px; } }

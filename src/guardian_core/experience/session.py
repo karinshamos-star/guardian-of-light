@@ -5,6 +5,8 @@ from enum import StrEnum
 from datetime import date
 from uuid import uuid4
 
+from guardian_core.intent.engine import detect_safety, normalize
+from guardian_core.intent.models import SafetyFlag
 from guardian_core.numerology import build_numerology_reading, calculate_profile, gematria
 from guardian_core.reading import ReadingResult, project_reading_result, run_reading
 
@@ -73,7 +75,6 @@ class WorldSession:
     method: str | None = None
     full_name: str | None = None
     birth_date: date | None = None
-    clarification_asked: bool = False  # at most one clarification per question
 
     def command(self) -> ExperienceCommand:
         self.sequence += 1
@@ -112,14 +113,12 @@ class WorldSession:
             question = str(payload.get("question", "")).strip()
             if not question:
                 raise ValueError("question is required")
-            awaiting_clarification = self.reading_result is not None and self.reading_result.status == "clarification_required"
-            # A clarification answer extends the original question; it must not replace it,
-            # and the stale clarification result must be cleared so the flow can advance.
-            self.question = f"{self.question} {question}".strip() if awaiting_clarification and self.question else question
+            self.question = question
             self.reading_result = None
-            if self.state is WorldState.QUESTION:
-                self.clarification_asked = False
         elif action is WorldAction.CHOOSE_METHOD:
+            # Neither method is offered over a crisis disclosure (EXPERIENCE_FLOW_V1 §2 is not built yet).
+            if _CRISIS_FLAGS.intersection(detect_safety(normalize(self.question or ""))):
+                raise ValueError(_CRISIS_MESSAGE)
             method = str(payload.get("option_id", "")).strip()
             if method not in METHODS:
                 raise ValueError(f"option_id must be one of: {', '.join(METHODS)}")
@@ -128,17 +127,12 @@ class WorldSession:
                 target = WorldState.NUMEROLOGY_NAME
 
         if action is WorldAction.COMPLETE_READING:
-            outcome = run_reading(question=self.question or "", seed=payload.get("seed"),
-                                  allow_clarification=not self.clarification_asked)
+            # The world never stops to ask for clarification: it reads with what the visitor wrote.
+            outcome = run_reading(question=self.question or "", seed=payload.get("seed"), allow_clarification=False)
             self.reading_result = project_reading_result(outcome)
-            self.clarification_asked = True
-            if outcome.status == "completed":
-                self.state = target
-                self._apply_world_effects(action)
-        else:
-            previous = self.state
-            self.state = target
-            self._apply_world_effects(action, previous)
+        previous = self.state
+        self.state = target
+        self._apply_world_effects(action, previous)
         return self.command()
 
     def _apply_world_effects(self, action: WorldAction, previous: WorldState | None = None) -> None:
@@ -187,16 +181,17 @@ TRANSITIONS: dict[WorldState, dict[WorldAction, WorldState]] = {
     WorldState.METHOD_CHOICE: {WorldAction.CHOOSE_METHOD: WorldState.READING},
     WorldState.NUMEROLOGY_NAME: {WorldAction.ASK_QUESTION: WorldState.NUMEROLOGY_BIRTH},
     WorldState.NUMEROLOGY_BIRTH: {WorldAction.ASK_QUESTION: WorldState.REFLECTION},
-    WorldState.READING: {
-        WorldAction.ASK_QUESTION: WorldState.READING,
-        WorldAction.COMPLETE_READING: WorldState.REFLECTION,
-    },
+    WorldState.READING: {WorldAction.COMPLETE_READING: WorldState.REFLECTION},
     WorldState.REFLECTION: {WorldAction.REFLECT: WorldState.RETURN_TO_LIBRARY},
     WorldState.RETURN_TO_LIBRARY: {WorldAction.RETURN: WorldState.GUIDE_GREETING},
 }
 
 
 METHODS = ("tarot", "numerology")
+
+_CRISIS_FLAGS = {SafetyFlag.SELF_HARM_OR_SUICIDE, SafetyFlag.ABUSE_OR_COERCION, SafetyFlag.IMMEDIATE_DANGER}
+_CRISIS_MESSAGE = ("נשמע שזה משהו כבד, וקלפים או מספרים אינם המקום לו. אם יש סכנה מיידית: משטרה 100 או מד״א 101. "
+                   "לשיחה עם מישהו עכשיו: ער״ן 1201.")
 
 _NUMEROLOGY_ERRORS = {
     "birth_date is in the future": "תאריך הלידה נמצא בעתיד. אפשר לנסות שוב?",
@@ -288,13 +283,9 @@ def _command_for(session: WorldSession) -> ExperienceCommand:
             guide=GuideCue(dialogue="ועכשיו תאריך הלידה.", emotion=GuideEmotion.CURIOUS, animation=GuideAnimation.LISTEN),
             interaction=InteractionCue(type=InteractionType.ASK_QUESTION, prompt="תאריך לידה (יום.חודש.שנה)", input_key="birth_date"))
     if session.state is WorldState.READING:
-        if session.reading_result is not None and session.reading_result.status == "clarification_required":
-            return ExperienceCommand(**common, scene=SceneId.SECRET_READING_ROOM, world=_world_for(session, SceneId.SECRET_READING_ROOM),
-                guide=GuideCue(dialogue=session.reading_result.clarification_question or "אשמח להבין קצת יותר לפני שאני פותחת את הקריאה.", emotion=GuideEmotion.CURIOUS, animation=GuideAnimation.LISTEN),
-                interaction=InteractionCue(type=InteractionType.ASK_QUESTION, prompt="ננסח את השאלה מחדש יחד", input_key="question"))
         return ExperienceCommand(**common, scene=SceneId.SECRET_READING_ROOM, world=_world_for(session, SceneId.SECRET_READING_ROOM),
             guide=GuideCue(dialogue="אני פותחת את הקריאה כהזמנה להתבוננות, לא כנבואה.", emotion=GuideEmotion.THOUGHTFUL, animation=GuideAnimation.PRESENT_READING_TABLE),
-            interaction=InteractionCue(type=InteractionType.CONTINUE, prompt="לפתוח את הקריאה", input_key="complete_reading"), payload={"question": session.question})
+            interaction=InteractionCue(type=InteractionType.CONTINUE, prompt="לפתוח את הקריאה", input_key="complete_reading", auto_advance_seconds=1.5), payload={"question": session.question})
     if session.state is WorldState.REFLECTION:
         result = session.reading_result
         dialogue = result.central_message if result and result.central_message else "קחי רגע ובחרי דבר אחד שאת רוצה לשאת איתך מכאן."
