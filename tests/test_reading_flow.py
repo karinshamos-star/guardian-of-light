@@ -23,8 +23,8 @@ def test_end_to_end_reading():
     assert body["spread"]["spread_id"] == "decision-three"
     assert len(body["draw"]["cards"]) == 3
     assert len(body["reading"]["sections"]) == 3
-    assert body["reading"]["reflection_question"]
-    assert body["reading"]["grounded_action"]
+    assert all(c["card_id"].startswith("major-") and c["orientation"] == "upright" for c in body["draw"]["cards"])
+    assert body["reading"]["sections"]
 
 
 def test_ambiguous_question_requests_clarification():

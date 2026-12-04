@@ -155,6 +155,7 @@ function renderReading(command) {
   $("#action").textContent = result.grounded_action || "";
   $("#reflection").textContent = result.reflection_question || "";
   $("#closing").textContent = result.closing || "";
+  $(".takeaway").hidden = !result.grounded_action && !result.reflection_question;
   readingContent.hidden = false;
   return true;
 }

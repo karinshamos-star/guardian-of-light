@@ -40,8 +40,8 @@ def test_complete_reading_runs_pipeline_and_transitions_to_reflection():
     assert session.reading_result is not None
     assert session.reading_result.status == "completed"
     assert session.reading_result.sections
-    assert session.reading_result.reflection_question
-    assert session.reading_result.grounded_action
+    assert session.reading_result.reflection_question is None  # inside each card's text
+    assert session.reading_result.grounded_action is None
     assert command.guide.dialogue == session.reading_result.central_message
     assert command.payload["reading"]["reflection_question"] == session.reading_result.reflection_question
 
@@ -154,7 +154,7 @@ def test_numerology_path_collects_name_and_birth_date_then_reflects():
     reading = command.payload["reading"]
     assert reading["status"] == "completed"
     assert [s["position"] for s in reading["sections"][:4]] == ["שביל הגורל", "מספר השם", "מספר הכוח", "השנה האישית"]
-    assert reading["reflection_question"] and reading["grounded_action"]
+    assert reading["sections"] and reading["closing"]
 
 
 def test_numerology_rejects_bad_input_without_leaving_the_step():

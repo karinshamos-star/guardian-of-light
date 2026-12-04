@@ -51,7 +51,8 @@ def run_reading(
         card_count=spread.card_count,
         position_ids=[position.id for position in spread.positions],
         seed=seed,
-        allow_reversals=True,
+        allow_reversals=False,  # Lumina has upright Major Arcana wording only, for now
+        major_only=True,
     ))
 
     provider = AIReadingProvider()

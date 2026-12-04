@@ -2,7 +2,8 @@ from types import SimpleNamespace
 
 from guardian_core.cards.deck import DECK
 from guardian_core.reading.demo_card_text import card_text
-from guardian_core.reading.engine import _card_section_text
+from guardian_core.reading.engine import _card_section_text, _knowledge_package
+from guardian_core.reading.lumina_cards import LUMINA_UPRIGHT
 
 # The Fool is authored in the knowledge package, so it is deliberately not a placeholder.
 AUTHORED = {"major-00"}
@@ -27,6 +28,21 @@ def test_every_card_renders_specific_text_in_both_orientations():
             assert "הוא מציע להתבונן" not in text, f"{card['card_id']} fell back to the generic theme line"
 
 
+def test_every_major_card_has_lumina_text_naming_the_card():
+    for card in DECK:
+        if card["card_id"].startswith("major-"):
+            ns = SimpleNamespace(card_id=card["card_id"], name_he=card["name_he"], orientation="upright")
+            text = _card_section_text(ns)
+            assert text == LUMINA_UPRIGHT[card["card_id"]]
+            assert card["name_he"] in text.splitlines()[0]
+
+
 def test_authored_entity_wins_over_placeholder():
-    fool = SimpleNamespace(card_id="major-00", name_he="השוטה", orientation="upright")
-    assert "עמידה על סף הידוע" in _card_section_text(fool)
+    fool = SimpleNamespace(card_id="major-00", name_he="השוטה", orientation="reversed")
+    text = _card_section_text(fool)
+    assert "והפעם הפוך" in text
+    assert load_fool_essence() in text
+
+
+def load_fool_essence():
+    return _knowledge_package().get("tarot.card.major-00").data["core_essence"].strip()

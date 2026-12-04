@@ -6,6 +6,7 @@ class CardDrawRequest(BaseModel):
     position_ids: list[str]
     seed: str | None = None
     allow_reversals: bool = True
+    major_only: bool = False
 
 
 class DrawnCard(BaseModel):

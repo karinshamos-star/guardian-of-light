@@ -14,7 +14,8 @@ def draw_cards(request: CardDrawRequest) -> CardDrawResult:
 
     seed = request.seed or str(uuid.uuid4())
     rng = random.Random(seed)
-    selected = rng.sample(DECK, request.card_count)
+    deck = [c for c in DECK if c["card_id"].startswith("major-")] if request.major_only else DECK
+    selected = rng.sample(deck, request.card_count)
 
     cards = []
     for card, position_id in zip(selected, request.position_ids):

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from guardian_core.knowledge.loader import KnowledgePackage, load_knowledge_package
 from guardian_core.reading.demo_card_text import card_text as _demo_card_text
+from guardian_core.reading.lumina_cards import LUMINA_UPRIGHT
 
 _KNOWLEDGE_PACKAGE_PATH = Path(__file__).resolve().parents[3] / "knowledge" / "_compiled" / "knowledge_package.json"
 
@@ -66,6 +67,9 @@ def _format_card_text(card, essence: str, light: str, shadow: str, reversed_text
 
 
 def _card_section_text(card) -> str:
+    if card.orientation == "upright" and card.card_id in LUMINA_UPRIGHT:
+        return LUMINA_UPRIGHT[card.card_id]
+
     package = _knowledge_package()
     if package is not None:
         try:
@@ -109,6 +113,10 @@ def create_reading(question_dna, spread, draw):
     else:
         action = "בחרי משפט אחד מהקריאה ורשמי כיצד הוא פוגש את היום שלך."
         reflection = "איזה חלק בקריאה מרגיש חי או משמעותי עבורך עכשיו?"
+
+    # Each of Lumina's readings already ends with its own question and small step.
+    if all(c.orientation == "upright" and c.card_id in LUMINA_UPRIGHT for c in draw.cards):
+        reflection = action = None
 
     return {
         "central_message": central,

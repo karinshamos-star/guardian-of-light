@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Guardian — הספרייה החיה</title>
-  <link rel="stylesheet" href="/static/world-demo.css?v=109">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap">
+  <link rel="stylesheet" href="/static/world-demo.css?v=112">
 </head>
 <body>
 <main class="world" id="world">
   <div class="world__background" aria-hidden="true"></div>
-  <div class="world__shade" aria-hidden="true"></div>
-  <div class="fireflies" aria-hidden="true"></div>
-
   <header class="topbar">
-    <a class="brand" href="/world-demo">
-      <span class="brand__symbol">✦</span>
-      <span><strong>GUARDIAN</strong><small>הספרייה החיה</small></span>
-    </a>
+    <a class="brand" href="/world-demo">GUARDIAN</a>
+    <span class="status"><i></i> העולם מקשיב</span>
   </header>
 
   <section class="welcome" id="welcome">
-    <h1>לומינה, שומרת האור</h1>
+    <div class="chat-header">
+      <img class="avatar" src="/static/assets/lumina-portrait.webp" alt="">
+      <h1>שיחה עם לומינה</h1>
+    </div>
     <div class="chat" id="chat">
     <div class="log" id="log" aria-live="polite"></div>
 
@@ -43,8 +44,7 @@
     <div id="interaction"></div>
   </section>
 
-  <footer><span><i></i> העולם מקשיב</span></footer>
 </main>
-<script src="/static/world-demo.js?v=109"></script>
+<script src="/static/world-demo.js?v=112"></script>
 </body>
 </html>
