@@ -180,7 +180,7 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .avatar{object-position:center}
 .side::after{aspect-ratio:386/380}
 .hero{background-position:center,left 66%}
-@media (min-width:981px){.hero{min-height:250px}}
+@media (min-width:981px){.hero{min-height:0;padding-bottom:76px}}
 .insight{background:linear-gradient(to left,rgba(35,25,66,.55),rgba(35,25,66,0) 65%),url('/static/assets/home-night.jpg') left center/cover}
 .lumina img{object-position:35% 30%}
 
