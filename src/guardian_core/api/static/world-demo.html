@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap">
-  <link rel="stylesheet" href="/static/world-demo.css?v=144">
+  <link rel="stylesheet" href="/static/world-demo.css?v=151">
 </head>
 <body>
 <main class="world" id="world">
@@ -125,9 +125,16 @@
   </div>
 
   <section class="welcome" id="welcome" hidden>
+    <div class="scene">
+    <div class="talk-panel">
     <div class="chat-header">
       <img class="avatar" src="/static/assets/lumina-avatar.jpg" alt="">
-      <h1>שיחה עם לומינה</h1>
+      <div class="chat-title">
+        <h1>שיחה עם לומינה <b aria-hidden="true">✦</b></h1>
+        <p>מרחב בטוח להקשיב לעצמך, לחקור ולגלות</p>
+      </div>
+      <button type="button" class="secondary" id="history"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>היסטוריית שיחות</span></button>
+      <button type="button" class="primary" id="freshTalk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 8 0 0 1-13 7l-5 1 2-4a8 8 0 1 1 16-4z"/></svg><span>שיחה חדשה</span></button>
     </div>
     <div class="chat" id="chat">
     <div class="log" id="log" aria-live="polite"></div>
@@ -149,10 +156,13 @@
     <div class="loading" id="loading" hidden><span></span></div>
     <p class="error" id="error" hidden></p>
     <div id="interaction"></div>
+    <p class="disclaimer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c3 3 3 8 0 12-3-4-3-9 0-12zM12 18c-5 0-8-3-9-8 4 0 8 3 9 8zM12 18c5 0 8-3 9-8-4 0-8 3-9 8z"/></svg><span id="disclaimer" role="status">השיחה היא מרחב להתבוננות ולמידה, לא תחליף לטיפול מקצועי.</span></p>
+    </div>
+    </div>
   </section>
 
 </main>
-<script src="/static/day-message.js?v=144"></script>
-<script src="/static/world-demo.js?v=144"></script>
+<script src="/static/day-message.js?v=151"></script>
+<script src="/static/world-demo.js?v=151"></script>
 </body>
 </html>

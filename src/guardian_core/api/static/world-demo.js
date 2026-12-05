@@ -35,6 +35,13 @@ function renderMemory() {
   $("#forget").hidden = !memory.insight && !memory.question;
 }
 
+const GREETING = "אני כאן איתך. אפשר לדבר על מה שמעסיק אותך, לחקור דפוס שחוזר, או פשוט להתחיל מהמקום שבו את נמצאת היום.";
+const TOPICS = [
+  ["להבין דפוס שחוזר בחיי", '<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>'],
+  ["להכיר את הצללים שלי", '<path d="M12 7v12M12 11C9 4 2 3 3 8s5 6 9 4M12 11c3-7 10-8 9-3s-5 6-9 4M12 13c-6 0-7 7-3 6s3-4 3-6zM12 13c6 0 7 7 3 6s-3-4-3-6z"/>'],
+  ["למצוא כיוון ומשמעות", '<path d="M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z"/>'],
+  ["רגע של הקשבה לעצמי", '<path d="M12 6c3 3 3 8 0 12-3-4-3-9 0-12zM12 18c-5 0-8-3-9-8 4 0 8 3 9 8zM12 18c5 0 8-3 9-8-4 0-8 3-9 8z"/>'],
+];
 let opening = null; // Lumina's first line when the conversation grows out of the day's message
 let preferredMethod = null; // set when a tool tile opened the conversation
 let chaining = false; // true while consecutive passthrough steps are being skipped through
@@ -69,6 +76,24 @@ function say(text, who) {
   return line;
 }
 
+// Starting points under Lumina's greeting; tapping one asks it as the question.
+function showTopics() {
+  const wrap = document.createElement("div");
+  wrap.className = "topics";
+  TOPICS.forEach(([label, icon]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}`;
+    button.addEventListener("click", () => sendAction("ask_question", { question: label }, label));
+    wrap.appendChild(button);
+  });
+  const moons = document.createElement("div");
+  moons.className = "moons";
+  moons.setAttribute("aria-hidden", "true");
+  moons.textContent = "☽ ☽ ● ☾ ☾";
+  log.append(wrap, moons);
+}
+
 function renderInteraction(command) {
   clearTimeout(autoAdvanceTimer);
   interactionEl.innerHTML = "";
@@ -96,7 +121,7 @@ function renderInteraction(command) {
     form.innerHTML = `
       <label class="sr-only" for="questionInput">${interaction.prompt || ""}</label>
       <input id="questionInput" autocomplete="off" placeholder="${interaction.prompt || ""}">
-      <button type="submit">לשלוח</button>`;
+      <button type="submit" aria-label="לשלוח"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2.500-7.500zM10.500 13.500L21 3"/></svg></button>`;
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const value = form.querySelector("#questionInput").value.trim();
@@ -196,11 +221,13 @@ function renderReading(command) {
 }
 
 function renderCommand(command) {
-  if (opening && command.interaction?.type === "ask_question") {
+  let offerTopics = false;
+  if (command.interaction?.input_key === "question") {
+    offerTopics = !opening;
     command = {
       ...command,
-      guide: { ...command.guide, dialogue: opening },
-      interaction: { ...command.interaction, prompt: "כתבי מה עולה בך" },
+      guide: { ...command.guide, dialogue: opening || GREETING },
+      interaction: { ...command.interaction, prompt: "כתבי ללומינה..." },
     };
     opening = null;
   }
@@ -222,12 +249,13 @@ function renderCommand(command) {
   command = collapsed
     ? { ...command, interaction: { ...command.interaction, auto_advance_seconds: 0.3 } }
     : command;
+  if (offerTopics) showTopics();
   interactionEl.hidden = false;
   renderInteraction(command);
   const opened = renderReading(command);
   // A new reading starts at Lumina's words above the cards; otherwise follow the latest line.
   if (opened && line) chat.scrollTop = line.offsetTop - chat.offsetTop;
-  else chat.scrollTop = chat.scrollHeight;
+  else chat.scrollTop = offerTopics ? 0 : chat.scrollHeight;
 }
 
 async function sendAction(action, payload, answer) {
@@ -236,6 +264,8 @@ async function sendAction(action, payload, answer) {
   error.hidden = true;
   interactionEl.innerHTML = "";
   const echo = say(answer, "visitor");
+  const topics = log.querySelectorAll(".topics button");
+  topics.forEach((button) => { button.disabled = true; });
   if (payload.question) remember({ question: payload.question, insight: null });
   chat.scrollTop = chat.scrollHeight;
   try {
@@ -259,6 +289,7 @@ async function sendAction(action, payload, answer) {
     renderCommand(data.command);
   } catch (e) {
     echo?.remove();
+    topics.forEach((button) => { button.disabled = false; });
     if (lastCommand && !lastCommand.interaction.auto_advance_seconds) renderInteraction(lastCommand);
     error.textContent = e.message;
     error.hidden = false;
@@ -343,6 +374,8 @@ function newConversation(firstLine = null) {
   started = false;
   show("chat");
 }
+$("#freshTalk").addEventListener("click", () => newConversation());
+$("#history").addEventListener("click", () => { $("#disclaimer").textContent = "היסטוריית שיחות תיפתח בהמשך."; });
 $("#newChat").addEventListener("click", () => newConversation());
 $("#dayTalk").addEventListener("click", () => newConversation(window.dayOpening));
 document.querySelectorAll("[data-soon]").forEach((el) => el.addEventListener("click", () => {

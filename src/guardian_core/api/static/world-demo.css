@@ -12,16 +12,7 @@
 .world{position:relative;height:100dvh;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr);isolation:isolate}
 .world__background{position:absolute;inset:0;z-index:-1;background:url('/static/assets/bg-reading-nook.jpg') center/cover no-repeat}
 
-.welcome{min-height:0;display:flex;flex-direction:column;gap:12px;width:min(720px,calc(100% - 32px));margin:20px auto;justify-self:center;padding:20px;border:1px solid var(--border);border-radius:28px;background:rgba(245,231,232,.96);box-shadow:0 24px 70px rgba(26,10,30,.45)}
-.chat-header{display:flex;align-items:center;gap:14px}
-.avatar{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid var(--gold);background:var(--lavender)}
-.welcome h1{margin:0;font-family:var(--heading);font-weight:700;font-size:26px;color:var(--deep-plum)}
 
-.chat{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px;border-radius:20px;background:var(--lavender);scroll-behavior:smooth;scrollbar-width:thin}
-.log{display:flex;flex-direction:column;gap:12px}
-.line{margin:0;max-width:82%;padding:12px 18px;border-radius:16px;line-height:1.6;font-size:17px;animation:rise .5s both}
-.line--guide{align-self:flex-start;background:var(--cream);color:var(--deep-plum)}
-.line--visitor{align-self:flex-end;background:var(--soft-plum);color:var(--cream)}
 
 .reading-content{margin:18px 0 0}
 .cards{display:flex;justify-content:center;gap:14px;margin-bottom:16px}
@@ -43,15 +34,10 @@
 .takeaway p{margin:6px 0 0;line-height:1.6;font-size:15px}
 .closing{margin:0;color:var(--deep-plum);line-height:1.6;font-size:14px;text-align:center}
 
-#interaction{display:flex;justify-content:flex-end;flex:none}
 .question{display:flex;gap:10px;width:100%}
-.question input{flex:1;min-width:0;padding:14px 18px;border:1px solid var(--border);border-radius:16px;outline-offset:2px;color:var(--deep-plum);background:var(--cream)}
-.question input::placeholder{color:var(--muted)}
 .question button,.primary,.options button{border:0;border-radius:999px;padding:12px 26px;color:var(--deep-plum);background:var(--gold-grad);font-weight:700;cursor:pointer}
 .options{display:flex;gap:10px;width:100%}.options button{flex:1}
 .advancing{width:100%;text-align:center;letter-spacing:.4em;color:var(--soft-plum);animation:blink 1.2s ease-in-out infinite}
-.loading{display:flex;justify-content:center}
-.loading span{width:14px;height:14px;border-radius:50%;background:var(--soft-plum);animation:blink 1.2s infinite}
 .error{margin:0;padding:12px 16px;border-radius:16px;color:#7A2631;background:#F6D5D8}
 
 @keyframes blink{50%{opacity:.25}}
@@ -60,9 +46,6 @@
 
 @media (max-width:760px){
   .world__background{background-image:url('/static/assets/bg-mobile.jpg');background-position:center top}
-  .welcome{width:calc(100% - 20px);margin:10px auto;padding:12px;border-radius:22px}
-  .avatar{width:48px;height:48px}.welcome h1{font-size:21px}
-  .chat{padding:12px}.line{max-width:92%;font-size:16px}
   .cards{gap:8px}.card{flex:1;min-width:0;max-width:110px}.card__face{font-size:16px;padding:6px}
   .card-story{font-size:17px;padding:14px}
   .takeaway{grid-template-columns:1fr}
@@ -177,7 +160,6 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 }
 @media (max-width:760px){.side__items button{margin-bottom:0}.side__items button:not(:last-child)::after{display:none}.side__items .dot{display:none}}
 /* Artwork supplied for the home screen. */
-.avatar{object-position:center}
 .side::after{aspect-ratio:386/380}
 .hero{background-position:center,left 66%}
 @media (min-width:981px){.hero{min-height:0;padding-bottom:76px}}
@@ -198,3 +180,48 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .day__body .actions{justify-content:center;margin:0}
 @media (max-width:760px){.day__body{grid-template-columns:minmax(0,1fr);padding:0 12px 20px}}
 .home__body .group{margin-top:14px}.group h2{margin-bottom:12px}
+
+/* Conversation screen: Lumina's library with the talk panel set into it. */
+.welcome{min-height:0;min-width:0;display:grid;place-items:center;container-type:size;overflow:hidden;background:#2b1636 url('/static/assets/bg-reading-nook.jpg') center/cover}
+.scene{position:relative;isolation:isolate;width:min(100cqw,122.85cqh);aspect-ratio:1258/1024}
+.scene::before{content:"";position:absolute;inset:0;z-index:-1;background:url('/static/assets/chat-scene.jpg') center/cover;-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+.talk-panel{position:absolute;inset:17.4% 3.9% 2.6% 16.1%;display:flex;flex-direction:column;gap:8px;padding:14px 18px 8px;border:1px solid #fff;border-radius:26px;background:#f6e6ee;box-shadow:0 18px 50px rgba(26,10,30,.45)}
+.chat-header{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.avatar{width:64px;height:64px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.chat-title{flex:1;min-width:0}
+.chat-title h1{margin:0;font-family:var(--heading);font-size:25px}.chat-title b{color:#c9925f}.chat-title p{margin:0;font-size:14px;color:var(--muted)}
+.chat-header button{padding:8px 16px;font-size:14px}.chat-header svg,.disclaimer svg{width:18px;height:18px}
+.chat{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 2px;scroll-behavior:smooth;scrollbar-width:thin}
+.log{display:flex;flex-direction:column;gap:12px}
+.line{position:relative;margin:0;max-width:78%;min-height:46px;padding:11px 18px;border:1px solid var(--border);border-radius:18px;line-height:1.55;font-size:16px;animation:rise .5s both}
+.line--guide{align-self:flex-start;margin-inline-start:56px;background:var(--cream)}
+.line--visitor{align-self:flex-end;margin-inline-end:56px;background:#eed3ea}
+.line--guide::before,.line--visitor::after{content:"";position:absolute;top:0;width:44px;height:44px;border-radius:50%}
+.line--guide::before{inset-inline-start:-56px;border:1px solid var(--gold);background:url('/static/assets/lumina-avatar.jpg') center/cover}
+.line--visitor::after{inset-inline-end:-56px;background:#c9a0cb url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"><circle cx="12" cy="9" r="3.500"/><path d="M5 19c1-6 13-6 14 0"/></svg>') center/26px no-repeat}
+.topics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 44px}
+.topics button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border:1px solid #ddb08c;border-radius:16px;background:#f3dcea;color:var(--deep-plum);font-weight:700;line-height:1.3;cursor:pointer}
+.topics button:hover:not(:disabled){background:var(--cream)}
+.topics button:disabled{cursor:default}
+.topics svg{width:32px;height:32px;color:var(--soft-plum)}
+.moons{display:flex;align-items:center;gap:14px;padding:0 15%;color:#c9925f;white-space:nowrap}
+.moons::before,.moons::after{content:"";flex:1;height:1px;background:#d9b9c9}
+#interaction{display:flex;justify-content:flex-end;flex:none}
+.question{align-items:center;padding:6px 8px 6px 6px;border:1px solid #d5a57f;border-radius:999px;background:var(--cream)}
+.question input{flex:1;min-width:0;padding:8px 14px;border:0;background:none;color:var(--deep-plum)}
+.question input::placeholder{color:var(--muted)}
+.question button{display:grid;place-items:center;width:46px;height:46px;flex:none;padding:0}
+.loading{display:flex;justify-content:flex-start;padding-inline-start:56px}
+.loading span{width:46px;height:24px;border-radius:999px;background:#ecd3e8 radial-gradient(circle,var(--soft-plum) 3px,transparent 4px) center/14px 24px repeat-x;animation:blink 1.2s infinite}
+.disclaimer{display:flex;justify-content:center;align-items:center;gap:8px;margin:0;font-size:12px;color:var(--muted);text-align:center}
+
+/* Narrow screens: the artwork becomes a header strip above a full-width panel. */
+@media (max-width:980px){
+  .welcome{display:flex;flex-direction:column;container-type:normal;background:#2b1636 url('/static/assets/chat-top.jpg') center top/auto 110px no-repeat}
+  .scene{display:contents}
+  .talk-panel{position:static;flex:1;min-height:0;width:calc(100% - 16px);margin:96px 8px 8px;padding:10px}
+  .chat-header{flex-wrap:wrap;gap:8px}.avatar{width:46px;height:46px}.chat-title h1{font-size:20px}.chat-title p{font-size:12px}
+  .chat-title{flex-basis:calc(100% - 62px)}.chat-header button{flex:1;white-space:nowrap}
+  .topics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:8px}
+  .line{max-width:100%;font-size:15px}
+}
