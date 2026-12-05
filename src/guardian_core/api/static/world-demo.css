@@ -345,3 +345,44 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
   .station-card header p, .station-note p { font-size: 18px; }
   .station-note h3 { font-size: 23px; }
 }
+
+/* journey: sizes and details measured against the reference */
+.station-card { position: relative; isolation: isolate; color: #471348; }
+.station-card::before { content: ""; position: absolute; z-index: -1; top: 22px; left: 8px; width: min(360px, 55%); aspect-ratio: 300 / 120; opacity: .22; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' fill='%23b777ae'><path d='M6 114C70 80 150 54 282 22' fill='none' stroke='%23b777ae' stroke-width='2'/><ellipse cx='52' cy='92' rx='17' ry='6' transform='rotate(35 52 92)'/><ellipse cx='70' cy='66' rx='17' ry='6' transform='rotate(-40 70 66)'/><ellipse cx='100' cy='80' rx='17' ry='6' transform='rotate(38 100 80)'/><ellipse cx='116' cy='52' rx='17' ry='6' transform='rotate(-35 116 52)'/><ellipse cx='148' cy='66' rx='17' ry='6' transform='rotate(40 148 66)'/><ellipse cx='166' cy='40' rx='17' ry='6' transform='rotate(-30 166 40)'/><ellipse cx='196' cy='52' rx='17' ry='6' transform='rotate(35 196 52)'/><ellipse cx='216' cy='30' rx='17' ry='6' transform='rotate(-25 216 30)'/><ellipse cx='246' cy='36' rx='17' ry='6' transform='rotate(20 246 36)'/><ellipse cx='284' cy='15' rx='4' ry='7' transform='rotate(0 284 22)'/><ellipse cx='284' cy='15' rx='4' ry='7' transform='rotate(72 284 22)'/><ellipse cx='284' cy='15' rx='4' ry='7' transform='rotate(144 284 22)'/><ellipse cx='284' cy='15' rx='4' ry='7' transform='rotate(216 284 22)'/><ellipse cx='284' cy='15' rx='4' ry='7' transform='rotate(288 284 22)'/><ellipse cx='34' cy='63' rx='4' ry='7' transform='rotate(0 34 70)'/><ellipse cx='34' cy='63' rx='4' ry='7' transform='rotate(72 34 70)'/><ellipse cx='34' cy='63' rx='4' ry='7' transform='rotate(144 34 70)'/><ellipse cx='34' cy='63' rx='4' ry='7' transform='rotate(216 34 70)'/><ellipse cx='34' cy='63' rx='4' ry='7' transform='rotate(288 34 70)'/><ellipse cx='132' cy='21' rx='4' ry='7' transform='rotate(0 132 28)'/><ellipse cx='132' cy='21' rx='4' ry='7' transform='rotate(72 132 28)'/><ellipse cx='132' cy='21' rx='4' ry='7' transform='rotate(144 132 28)'/><ellipse cx='132' cy='21' rx='4' ry='7' transform='rotate(216 132 28)'/><ellipse cx='132' cy='21' rx='4' ry='7' transform='rotate(288 132 28)'/></svg>") center / contain no-repeat; pointer-events: none; }
+#journeyPage .hero h1 { color: #fff; }
+.station-actions button .icon { color: inherit; }
+.station-actions button .icon svg, .station-hint .icon svg { width: 22px; height: 22px; }
+.page__body .station-hint { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.station-hint::before, .station-hint::after { content: ""; flex: 1; height: 1px; background: var(--taupe); opacity: .6; }
+@media (min-width: 981px) {
+  #journeyPage .hero { min-height: 208px; padding-top: 22px; }
+  #journeyPage .hero h1 { font-size: 46px; }
+  #journeyPage .hero p { font-size: 18px; }
+  #journeyList { margin-top: -40px; gap: 20px; padding: 0 14px 24px; max-width: 1168px; }
+  .steps { padding: 8px 14px; column-gap: 30px; }
+  .step { min-height: 76px; column-gap: 20px; }
+  .step .icon svg { width: 30px; height: 30px; }
+  .step b { font-size: 19px; }
+  .step:not(:last-child)::after { inset-inline-end: -42px; width: 54px; }
+  .station-card { padding: 24px 44px 18px; }
+  .station-card header .icon svg { width: 62px; height: 62px; }
+  .station-card h2 { font-size: 34px; margin: 0; }
+  .station-card header .chip { align-self: center; padding: 8px 20px; font-size: 17px; background: #dfc3e0; color: #471348; }
+  .station-note { min-height: 100px; margin: 26px 0 14px; padding: 12px 24px; }
+  .station-note img { width: 116px; height: 116px; margin-block: -24px -18px; }
+  .station-note h3 { font-size: 25px; }
+  .station-note p { font-size: 20px; }
+  .station-question { grid-template-columns: 50px minmax(0, 290px) minmax(0, 1fr); gap: 18px; padding: 13px 0; font-size: 22px; line-height: 1.3; }
+  .station-question .icon { width: 50px; height: 50px; }
+  .station-question textarea { min-height: 74px; font-size: 18px; }
+  .station-actions { padding-top: 22px; gap: 16px; }
+  .page__body .saved { font-size: 18px; }
+  .station-actions button { min-height: 54px; font-size: 19px; }
+  .station-actions .secondary { min-width: 262px; }
+  .station-actions .primary { min-width: 320px; }
+  .page__body .station-hint { margin-top: 18px; font-size: 17px; }
+}
+#journeyPage { background: linear-gradient(180deg, #efdcec, #e6cfe6); }
+@media (min-width: 981px) and (min-height: 960px) { .station-question { padding-block: 16px; } .station-actions { padding-top: 26px; } }
+.step b { white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1280px) { .steps { column-gap: 14px; padding-inline: 8px; } .step { column-gap: 8px; } .step b { font-size: 16px; } .step:not(:last-child)::after { inset-inline-end: -20px; width: 26px; } }

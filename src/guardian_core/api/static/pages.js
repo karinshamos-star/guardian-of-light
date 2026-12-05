@@ -141,15 +141,20 @@ function renderJourney() {
 
   const last = index === STATIONS.length - 1;
   const actions = element("div", "", "station-actions");
+  const save = button("שמירת התשובות", "secondary", () => {
+    remember({ journey: memory.journey || {} });
+    saved.textContent = "התשובות נשמרו";
+  });
+  save.prepend(icon('<path d="M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-6h8v6"/>'));
+  const hint = element("p", "", "station-hint");
+  hint.append(icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/>'),
+    element("span", "אפשר לחזור בכל שלב ולערוך. התשובות נשמרות רק בדפדפן הזה."));
   actions.append(
     saved,
-    button("שמירת התשובות", "secondary", () => {
-      remember({ journey: memory.journey || {} });
-      saved.textContent = "התשובות נשמרו";
-    }),
+    save,
     button(last ? "לתובנות שלי ←" : "להמשיך לתחנה הבאה ←", "primary", () => (last ? show("insights") : go(index + 1))),
   );
-  card.append(actions, element("p", "אפשר לחזור בכל שלב ולערוך. התשובות נשמרות רק בדפדפן הזה.", "station-hint"));
+  card.append(actions, hint);
 
   marks.forEach((mark) => mark());
   root.replaceChildren(steps, card);
