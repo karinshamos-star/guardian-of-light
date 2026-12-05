@@ -132,7 +132,6 @@ function renderJourney() {
       const answers = [...answersFor(index)];
       answers[q] = field.value;
       remember({ journey: { ...memory.journey, [index]: answers } });
-      saved.textContent = "נשמר אוטומטית";
       marks[index]();
     });
     row.append(icon(QUESTION_ICONS[q]), element("span", question), field);
@@ -141,17 +140,11 @@ function renderJourney() {
 
   const last = index === STATIONS.length - 1;
   const actions = element("div", "", "station-actions");
-  const save = button("שמירת התשובות", "secondary", () => {
-    remember({ journey: memory.journey || {} });
-    saved.textContent = "התשובות נשמרו";
-  });
-  save.prepend(icon('<path d="M4 4h13l3 3v13H4zM8 4v5h8V4M8 20v-6h8v6"/>'));
   const hint = element("p", "", "station-hint");
   hint.append(icon('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/>'),
     element("span", "אפשר לחזור בכל שלב ולערוך. התשובות נשמרות רק בדפדפן הזה."));
   actions.append(
     saved,
-    save,
     button(last ? "לתובנות שלי ←" : "להמשיך לתחנה הבאה ←", "primary", () => (last ? show("insights") : go(index + 1))),
   );
   card.append(actions, hint);
@@ -160,40 +153,133 @@ function renderJourney() {
   root.replaceChildren(steps, card);
 }
 
+// Where an insight came from. Only sources that can really produce one are listed.
+const SOURCES = {
+  tarot: ["טארוט", '<rect x="8" y="4" width="11" height="16" rx="2"/><path d="M8 7L4 8l3 12 4-1"/>', "url('/static/assets/home-night.jpg') 27% center / cover"],
+  numerology: ["נומרולוגיה", '<path d="M12 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 0a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/>', "url('/static/assets/home-gate.jpg') center 42% / cover"],
+};
+const sourceOf = (insight) => insight.source || ((insight.cards || "").includes(" · ") ? "numerology" : "tarot");
+const view = { search: "", source: "all", newest: true, list: false };
+
+function select(label, options, value, onChange) {
+  const wrap = element("label", label, "tool-pill");
+  const field = element("select");
+  options.forEach(([id, text]) => field.append(new Option(text, id)));
+  field.value = value;
+  field.addEventListener("change", () => onChange(field.value));
+  wrap.appendChild(field);
+  return wrap;
+}
+
+function insightCard(insight, redraw) {
+  const [sourceName, sourceIcon, art] = SOURCES[sourceOf(insight)];
+  const card = element("article", "", "insight-card");
+  const picture = element("div", "", "insight-card__art");
+  picture.style.background = art;
+  const star = button(insight.star ? "★" : "☆", "insight-card__star", () => {
+    insight.star = !insight.star;
+    remember({ insights: memory.insights });
+    star.textContent = insight.star ? "★" : "☆";
+    star.setAttribute("aria-pressed", String(insight.star));
+  });
+  star.setAttribute("aria-label", "לסמן כמועדפת");
+  star.setAttribute("aria-pressed", String(Boolean(insight.star)));
+  const badge = element("span", "", "insight-card__source");
+  badge.append(icon(sourceIcon), element("b", sourceName));
+  picture.append(star, badge);
+
+  const body = element("div", "", "insight-card__body");
+  body.append(element("h2", insight.question || insight.cards || "תובנה"), element("p", `"${insight.reflection || ""}"`, "insight-card__quote"));
+
+  const more = element("details", "", "insight-card__more");
+  more.appendChild(element("summary", "•••"));
+  more.firstChild.setAttribute("aria-label", "עוד על התובנה");
+  if (insight.cards) more.appendChild(element("p", `בקריאה: ${insight.cards}`));
+  if (insight.action) more.appendChild(element("p", `צעד קטן: ${insight.action}`));
+  const remove = button("למחוק", "link", () => {
+    if (remove.textContent === "למחוק") {
+      remove.textContent = "ללחוץ שוב לאישור";
+      return;
+    }
+    const rest = memory.insights.filter((other) => other !== insight);
+    remember({ insights: rest, insight: rest[0]?.reflection || null });
+    redraw();
+  });
+  more.appendChild(remove);
+
+  const date = element("span", insight.date
+    ? new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" }).format(new Date(insight.date))
+    : "", "insight-card__date");
+  const foot = element("footer");
+  foot.append(date, more);
+  body.appendChild(foot);
+  card.append(picture, body);
+  return card;
+}
+
 function renderInsights() {
   const root = $("#insightList");
-  root.innerHTML = "";
-  const insights = memory.insights || [];
-  if (!insights.length) {
-    const empty = element("section", "", "panel");
-    const button = element("button", "לשיחה עם לומינה", "primary");
-    button.type = "button";
-    button.addEventListener("click", () => show("chat"));
-    empty.append(element("h2", "עוד אין כאן תובנות"), element("p", "אחרי כל קריאה יישמרו כאן השאלה שלך, מה כדאי לקחת איתך והצעד הקטן."), button);
-    root.appendChild(empty);
-    return;
-  }
-  insights.forEach((insight, index) => {
-    const card = element("article", "", "panel");
-    if (insight.date) card.appendChild(element("small", new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" }).format(new Date(insight.date))));
-    if (insight.question) card.appendChild(element("h2", `"${insight.question}"`));
-    if (insight.cards) card.appendChild(element("p", `הקלפים: ${insight.cards}`));
-    if (insight.reflection) card.appendChild(element("p", `שאלה לקחת איתך: ${insight.reflection}`));
-    if (insight.action) card.appendChild(element("p", `צעד קטן: ${insight.action}`));
-    const remove = element("button", "למחוק", "link");
-    remove.type = "button";
-    remove.addEventListener("click", () => {
-      if (remove.textContent === "למחוק") {
-        remove.textContent = "ללחוץ שוב לאישור";
-        return;
-      }
-      const rest = insights.filter((_, i) => i !== index);
-      remember({ insights: rest, insight: rest[0]?.reflection || null });
-      renderInsights();
+
+  const banner = element("section", "", "insight-banner");
+  const words = element("div");
+  words.append(
+    element("h2", "תובנות חדשות מחכות לך ✨"),
+    element("p", "שיחה עם לומינה או קריאה בקלפים יכולות לפתוח זווית חדשה והבנה עמוקה יותר."),
+    button("לשיחה עם לומינה", "primary", () => show("chat")),
+  );
+  banner.appendChild(words);
+
+  const tools = element("div", "", "insight-tools");
+  const search = element("input", "", "tool-pill insight-search");
+  search.type = "search";
+  search.placeholder = "חיפוש בתובנות שלי...";
+  search.setAttribute("aria-label", search.placeholder);
+  search.value = view.search;
+  const count = element("p", "", "insight-count");
+  count.setAttribute("role", "status");
+  const grid = element("div", "", "insight-grid");
+
+  const draw = () => {
+    const all = memory.insights || [];
+    const text = view.search.trim();
+    const shownNow = all.filter((i) => (view.source === "all" || (view.source === "star" ? i.star : sourceOf(i) === view.source))
+      && (!text || [i.question, i.reflection, i.action, i.cards].join(" ").includes(text)));
+    if (!view.newest) shownNow.reverse();
+    count.textContent = all.length === 1 ? "תובנה אחת נשמרה" : `${all.length} תובנות נשמרו`;
+    grid.classList.toggle("is-list", view.list);
+    grid.replaceChildren(...shownNow.map((insight) => insightCard(insight, draw)));
+    if (!shownNow.length) {
+      grid.appendChild(element("p", all.length
+        ? "לא נמצאו תובנות שמתאימות לחיפוש."
+        : "עוד אין כאן תובנות. אחרי כל קריאה תישמר כאן שאלה לקחת איתך.", "insight-empty"));
+    }
+  };
+
+  search.addEventListener("input", () => { view.search = search.value; draw(); });
+  const toggle = element("div", "", "view-toggle");
+  const modes = [[false, "תצוגת כרטיסים", '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'],
+    [true, "תצוגת רשימה", '<path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/>']];
+  const buttons = modes.map(([list, label, paths]) => {
+    const el = button("", "", () => {
+      view.list = list;
+      buttons.forEach((other, i) => other.setAttribute("aria-pressed", String(modes[i][0] === list)));
+      draw();
     });
-    card.appendChild(remove);
-    root.appendChild(card);
+    el.setAttribute("aria-label", label);
+    el.setAttribute("aria-pressed", String(view.list === list));
+    el.appendChild(icon(paths));
+    return el;
   });
+  toggle.append(...buttons);
+  tools.append(
+    toggle,
+    select("מיון:", [["new", "חדש ביותר"], ["old", "ישן ביותר"]], view.newest ? "new" : "old", (v) => { view.newest = v === "new"; draw(); }),
+    select("סינון:", [["all", "הכל"], ...Object.entries(SOURCES).map(([id, [name]]) => [id, name]), ["star", "מועדפות"]], view.source, (v) => { view.source = v; draw(); }),
+    search,
+  );
+
+  draw();
+  root.replaceChildren(banner, tools, count, grid);
 }
 
 // Lumina's card texts end with "question, then small step", so that is what gets kept from a reading.
@@ -209,6 +295,7 @@ function saveInsight(result) {
     reflection,
     action: result.grounded_action || paragraphs[paragraphs.length - 1],
     cards: sections.map((section) => section.card).join(", "),
+    source: sections.some((section) => section.position === "שביל הגורל") ? "numerology" : "tarot",
   };
   const repeated = insights[0] && insights[0].question === entry.question && insights[0].cards === entry.cards;
   remember({ insight: entry.reflection, insights: repeated ? insights : [entry, ...insights].slice(0, 50) });

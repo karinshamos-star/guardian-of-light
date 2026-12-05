@@ -378,7 +378,6 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
   .station-actions { padding-top: 22px; gap: 16px; }
   .page__body .saved { font-size: 18px; }
   .station-actions button { min-height: 54px; font-size: 19px; }
-  .station-actions .secondary { min-width: 262px; }
   .station-actions .primary { min-width: 320px; }
   .page__body .station-hint { margin-top: 18px; font-size: 17px; }
 }
@@ -386,3 +385,55 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 @media (min-width: 981px) and (min-height: 960px) { .station-question { padding-block: 16px; } .station-actions { padding-top: 26px; } }
 .step b { white-space: nowrap; }
 @media (min-width: 981px) and (max-width: 1280px) { .steps { column-gap: 14px; padding-inline: 8px; } .step { column-gap: 8px; } .step b { font-size: 16px; } .step:not(:last-child)::after { inset-inline-end: -20px; width: 26px; } }
+
+/* insights page */
+#insightsPage { background: linear-gradient(180deg, #efdcec, #e6cfe6); }
+#insightsPage .hero h1 { color: #fff; }
+#insightList { max-width: 1168px; gap: 18px; color: #471348; }
+.insight-banner { display: flex; justify-content: flex-end; direction: ltr; min-height: 187px; overflow: hidden; border: 2px solid #fff; border-radius: 28px; background: linear-gradient(to right, rgba(243,223,238,0) 32%, #f3dfee 62%), url('/static/assets/chat-top.jpg') left center / auto 100% no-repeat, #f3dfee; box-shadow: 0 12px 28px rgba(63,35,66,.2); }
+.insight-banner > div { direction: rtl; width: min(480px, 100%); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 16px 26px; }
+.insight-banner h2 { font-size: 26px; }
+.page__body .insight-banner .primary { min-width: 280px; min-height: 48px; margin-top: 4px; font-size: 18px; }
+.insight-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.tool-pill { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 18px; border: 1px solid #fff; border-radius: 999px; background: var(--pearl); box-shadow: 0 4px 12px rgba(122,62,120,.14); font-weight: 700; }
+.tool-pill select { border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+.insight-search { margin-inline-start: auto; flex: 0 1 470px; min-width: 200px; font: 400 16px "Assistant", sans-serif; color: inherit; }
+.view-toggle { display: flex; padding: 3px; border-radius: 999px; background: var(--pearl); box-shadow: 0 4px 12px rgba(122,62,120,.14); }
+.view-toggle button { display: grid; place-items: center; width: 52px; height: 36px; border: 0; border-radius: 999px; background: none; cursor: pointer; }
+.view-toggle button[aria-pressed="true"] { background: var(--soft-plum); }
+.view-toggle button[aria-pressed="true"] .icon { color: #fff; }
+.view-toggle .icon svg { width: 20px; height: 20px; }
+.insight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px 22px; align-items: start; }
+.insight-card { border: 1px solid #fff; border-radius: 22px; background: #fbeff0; box-shadow: 0 10px 22px rgba(122,62,120,.18); }
+.insight-card__art { position: relative; height: 112px; border-radius: 21px 21px 0 0; }
+.insight-card__star { position: absolute; top: 8px; left: 12px; border: 0; background: none; color: #ffd98f; font-size: 28px; line-height: 1; cursor: pointer; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.insight-card__source { position: absolute; bottom: -4px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 5px 16px; border-radius: 999px; background: linear-gradient(180deg,#fbe9cc,#efc995); font-size: 14px; box-shadow: 0 3px 8px rgba(63,35,66,.25); }
+.insight-card__source .icon, .insight-card__source .icon svg { color: inherit; width: 20px; height: 20px; }
+.insight-card__body { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 12px; }
+.page__body .insight-card h2 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 21px; }
+.insight-card__quote { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.insight-card footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.insight-card__date { color: #7d4b7c; font-size: 14px; }
+.insight-card__more[open] { flex-basis: 100%; order: 2; }
+.insight-card__more summary { list-style: none; cursor: pointer; text-align: end; font-weight: 700; letter-spacing: 2px; }
+.insight-card__more summary::-webkit-details-marker { display: none; }
+.insight-card__more p { margin-top: 8px; }
+.insight-card__more .link { margin-top: 8px; }
+.insight-grid.is-list { grid-template-columns: minmax(0, 1fr); }
+.is-list .insight-card { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+.is-list .insight-card__art { height: 100%; min-height: 130px; border-radius: 0 21px 21px 0; }
+.page__body .insight-empty { grid-column: 1 / -1; padding: 28px; text-align: center; }
+@media (min-width: 981px) {
+  #insightsPage .hero { min-height: 208px; padding-top: 22px; }
+  #insightsPage .hero h1 { font-size: 46px; }
+  #insightsPage .hero p { font-size: 18px; }
+  #insightList { margin-top: -75px; padding: 0 14px 24px; }
+}
+@media (max-width: 760px) {
+  .insight-banner { direction: rtl; flex-direction: column; justify-content: flex-start; padding-top: 110px; background: linear-gradient(to bottom, rgba(243,223,238,0) 60px, #f3dfee 120px), url('/static/assets/chat-top.jpg') center top / auto 120px no-repeat, #f3dfee; }
+  .insight-banner > div { width: 100%; }
+  .insight-search { flex-basis: 100%; margin: 0; }
+  .is-list .insight-card { grid-template-columns: 90px minmax(0, 1fr); }
+  .is-list .insight-card__source { right: 4px; padding: 4px 6px; }
+  .is-list .insight-card__source b { display: none; }
+}
