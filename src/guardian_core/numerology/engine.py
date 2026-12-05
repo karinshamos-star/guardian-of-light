@@ -106,3 +106,62 @@ def calculate_profile(*, birth_date: date, full_name: str, today: date | None = 
         ),
         harmonies=harmonies,
     )
+
+
+def _compound(value: int) -> dict:
+    return {"compound": value, "number": reduce_number(value)}
+
+
+def _letters(text: str) -> int:
+    """Each letter reduced to one digit before summing; same digital root as the gematria."""
+    return sum(reduce_number(_GEMATRIA.get(ch, 0)) for ch in text)
+
+
+def life_periods(birth_date: date, today: date) -> list[dict]:
+    """The four pinnacles and challenges, by the common Pythagorean formulas
+    (not taken from the sources). Ages: the first period ends at 36 minus the
+    destiny path, the next two last nine years each, the fourth is open.
+    """
+    month, day, year = (reduce_number(v) for v in (birth_date.month, birth_date.day, birth_date.year))
+    destiny = reduce_number(month + day + year)
+    first_end = 36 - destiny
+    bounds = [0, first_end, first_end + 9, first_end + 18, None]
+
+    first, second = month + day, day + year
+    pinnacles = [first, second, reduce_number(first) + reduce_number(second), month + year]
+    low, high = abs(month - day), abs(day - year)
+    challenges = [low, high, abs(low - high), abs(month - year)]
+
+    age = _age(birth_date, today)
+    return [
+        {
+            "from_age": start,
+            "to_age": end,
+            "pinnacle": _compound(pinnacles[i]),
+            "challenge": challenges[i],
+            "current": start <= age and (end is None or age < end),
+        }
+        for i, (start, end) in enumerate(zip(bounds, bounds[1:]))
+    ]
+
+
+def calculate_chart(*, first_name: str, last_name: str, birth_date: date, today: date | None = None) -> dict:
+    """Everything the numerology page shows."""
+    today = today or date.today()
+    if gematria(first_name) == 0:
+        raise ValueError("full_name must contain Hebrew letters")
+    full_name = f"{first_name} {last_name}".strip()
+    profile = calculate_profile(birth_date=birth_date, full_name=full_name, today=today)
+    digits = sum(int(d) for d in f"{birth_date.day}{birth_date.month}{birth_date.year}")
+    return {
+        "destiny": _compound(digits),
+        "birth_day": _compound(birth_date.day),
+        "name": _compound(_letters(full_name)),
+        "first_name": _compound(_letters(first_name)),
+        "power": profile.power_number,
+        "age": _age(birth_date, today),
+        "year": profile.cycle.year_classic,
+        "month": profile.cycle.month_extended,
+        "day": profile.cycle.day_extended,
+        "periods": life_periods(birth_date, today),
+    }

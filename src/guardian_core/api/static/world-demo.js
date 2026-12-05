@@ -20,6 +20,7 @@ function remember(update) {
   memory = update ? { ...memory, ...update } : {};
   try { localStorage.setItem(MEMORY_KEY, JSON.stringify(memory)); } catch { /* storage unavailable */ }
   renderMemory();
+  renderStationMarks();
 }
 
 function renderMemory() {
@@ -214,7 +215,7 @@ function renderReading(command) {
   $("#action").textContent = result.grounded_action || "";
   $("#reflection").textContent = result.reflection_question || "";
   $("#closing").textContent = result.closing || "";
-  if (result.reflection_question) remember({ insight: result.reflection_question });
+  saveInsight(result);
   $(".takeaway").hidden = !result.grounded_action && !result.reflection_question;
   readingContent.hidden = false;
   return true;
@@ -336,6 +337,11 @@ function show(view) {
   $("#home").hidden = view !== "home";
   $("#day").hidden = view !== "day";
   $("#day").scrollTop = 0;
+  $("#journeyPage").hidden = view !== "journey";
+  $("#insightsPage").hidden = view !== "insights";
+  $("#numerologyPage").hidden = view !== "numerology";
+  if (view === "journey") renderJourney();
+  if (view === "insights") renderInsights();
   $("#welcome").hidden = view !== "chat";
   document.querySelectorAll(".side [data-view]").forEach((el) => {
     if (el.dataset.view === view) el.setAttribute("aria-current", "page");
@@ -357,10 +363,6 @@ document.querySelectorAll("[data-method]").forEach((el) => el.addEventListener("
   preferredMethod = el.dataset.method;
   show("chat");
   if (lastCommand?.interaction.input_key === "choose_method") renderCommand(lastCommand);
-}));
-document.querySelectorAll("[data-jump]").forEach((el) => el.addEventListener("click", () => {
-  show("home");
-  document.getElementById(el.dataset.jump).scrollIntoView({ behavior: memory.calm ? "auto" : "smooth", block: "center" });
 }));
 function newConversation(firstLine = null) {
   opening = firstLine;
@@ -396,7 +398,7 @@ $("#calm").addEventListener("change", () => remember({ calm: $("#calm").checked 
 // Deleting takes a second tap on the same button.
 const deletions = {
   clearHistory: () => {
-    remember({ question: null, insight: null });
+    remember({ question: null, insight: null, insights: [] });
     $("#settingsStatus").textContent = "ההיסטוריה נמחקה.";
   },
   clearAll: () => {
@@ -422,7 +424,11 @@ Object.entries(deletions).forEach(([id, run]) => document.getElementById(id).add
   button.dataset.label = button.textContent;
   button.textContent = "ללחוץ שוב לאישור";
 }));
-$("#forget").addEventListener("click", () => remember({ question: null, insight: null }));
+$("#forget").addEventListener("click", () => remember({ question: null, insight: null, insights: [] }));
+if (memory.insight && !memory.insights) {
+  remember({ insights: [{ question: memory.question || "", reflection: memory.insight }] });
+}
 renderMemory();
+renderStationMarks();
 $("#today").textContent = new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
 show("home");

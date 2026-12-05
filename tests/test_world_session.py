@@ -17,6 +17,8 @@ def test_world_session_happy_path():
     assert session.state is WorldState.METHOD_CHOICE
     assert [o.id for o in command.interaction.options] == ["tarot", "numerology"]
     command = session.apply(WorldAction.CHOOSE_METHOD, {"option_id": "tarot"})
+    assert session.state is WorldState.SPREAD_CHOICE
+    command = session.apply(WorldAction.CHOOSE_SPREAD, {"option_id": "decision-three"})
     assert session.state is WorldState.READING
     assert command.payload["question"] == "מה חשוב לי עכשיו?"
 
@@ -30,6 +32,7 @@ def _session_at_reading(question: str = "אני מתלבט אם לעבור עב�
     session.apply(WorldAction.ENTER_SECRET_ROOM)
     session.apply(WorldAction.ASK_QUESTION, {"question": question})
     session.apply(WorldAction.CHOOSE_METHOD, {"option_id": "tarot"})
+    session.apply(WorldAction.CHOOSE_SPREAD, {"option_id": "decision-three"})
     return session
 
 
@@ -191,3 +194,12 @@ def test_crisis_disclosure_is_not_given_a_reading(method):
     with pytest.raises(ValueError, match="1201"):
         session.apply(WorldAction.CHOOSE_METHOD, {"option_id": method})
     assert session.state is WorldState.METHOD_CHOICE
+
+
+@pytest.mark.parametrize("spread_id,count", [("single-reflection", 1), ("time-three", 3), ("decision-three", 3), ("complex-five", 5)])
+def test_visitor_chooses_how_many_cards(spread_id, count):
+    session = _session_at_method_choice()
+    session.apply(WorldAction.CHOOSE_METHOD, {"option_id": "tarot"})
+    session.apply(WorldAction.CHOOSE_SPREAD, {"option_id": spread_id})
+    session.apply(WorldAction.COMPLETE_READING, {"seed": "spread-choice"})
+    assert len(session.reading_result.sections) == count

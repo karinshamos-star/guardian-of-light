@@ -9,6 +9,7 @@ from guardian_core.intent.engine import detect_safety, normalize
 from guardian_core.intent.models import SafetyFlag
 from guardian_core.numerology import build_numerology_reading, calculate_profile, gematria
 from guardian_core.reading import ReadingResult, project_reading_result, run_reading
+from guardian_core.spread.catalog import CHOOSABLE_SPREADS
 
 from .models import (
     CameraCue,
@@ -36,6 +37,7 @@ class WorldState(StrEnum):
     READING_ROOM = "reading_room"
     QUESTION = "question"
     METHOD_CHOICE = "method_choice"
+    SPREAD_CHOICE = "spread_choice"
     NUMEROLOGY_NAME = "numerology_name"
     NUMEROLOGY_BIRTH = "numerology_birth"
     READING = "reading"
@@ -52,6 +54,7 @@ class WorldAction(StrEnum):
     ENTER_SECRET_ROOM = "enter_secret_room"
     ASK_QUESTION = "ask_question"
     CHOOSE_METHOD = "choose_method"
+    CHOOSE_SPREAD = "choose_spread"
     COMPLETE_READING = "complete_reading"
     REFLECT = "reflect"
     RETURN = "return"
@@ -73,6 +76,7 @@ class WorldSession:
     guide_activity: str = "waiting_at_entrance"
     reading_result: ReadingResult | None = None
     method: str | None = None
+    spread_id: str | None = None
     full_name: str | None = None
     birth_date: date | None = None
 
@@ -125,10 +129,16 @@ class WorldSession:
             self.method = method
             if method == "numerology":
                 target = WorldState.NUMEROLOGY_NAME
+        elif action is WorldAction.CHOOSE_SPREAD:
+            spread_id = str(payload.get("option_id", "")).strip()
+            if spread_id not in dict(CHOOSABLE_SPREADS):
+                raise ValueError(f"option_id must be one of: {', '.join(dict(CHOOSABLE_SPREADS))}")
+            self.spread_id = spread_id
 
         if action is WorldAction.COMPLETE_READING:
             # The world never stops to ask for clarification: it reads with what the visitor wrote.
-            outcome = run_reading(question=self.question or "", seed=payload.get("seed"), allow_clarification=False)
+            outcome = run_reading(question=self.question or "", seed=payload.get("seed"), allow_clarification=False,
+                                  spread_id=self.spread_id)
             self.reading_result = project_reading_result(outcome)
         previous = self.state
         self.state = target
@@ -159,6 +169,8 @@ class WorldSession:
             self.guide_activity = "preparing_reading"
         elif action is WorldAction.CHOOSE_METHOD:
             self.guide_activity = "preparing_numerology" if self.method == "numerology" else "preparing_reading"
+        elif action is WorldAction.CHOOSE_SPREAD:
+            self.guide_activity = "preparing_reading"
         elif action is WorldAction.COMPLETE_READING:
             self.object_states["reading_book"] = "created"
             self.guide_activity = "holding_reflective_space"
@@ -178,7 +190,8 @@ TRANSITIONS: dict[WorldState, dict[WorldAction, WorldState]] = {
     WorldState.SECRET_DOOR: {WorldAction.FOLLOW_GUIDE: WorldState.READING_ROOM},
     WorldState.READING_ROOM: {WorldAction.ENTER_SECRET_ROOM: WorldState.QUESTION},
     WorldState.QUESTION: {WorldAction.ASK_QUESTION: WorldState.METHOD_CHOICE},
-    WorldState.METHOD_CHOICE: {WorldAction.CHOOSE_METHOD: WorldState.READING},
+    WorldState.METHOD_CHOICE: {WorldAction.CHOOSE_METHOD: WorldState.SPREAD_CHOICE},
+    WorldState.SPREAD_CHOICE: {WorldAction.CHOOSE_SPREAD: WorldState.READING},
     WorldState.NUMEROLOGY_NAME: {WorldAction.ASK_QUESTION: WorldState.NUMEROLOGY_BIRTH},
     WorldState.NUMEROLOGY_BIRTH: {WorldAction.ASK_QUESTION: WorldState.REFLECTION},
     WorldState.READING: {WorldAction.COMPLETE_READING: WorldState.REFLECTION},
@@ -274,6 +287,11 @@ def _command_for(session: WorldSession) -> ExperienceCommand:
             guide=GuideCue(dialogue="איך תרצי שנתבונן בשאלה הזו יחד?", emotion=GuideEmotion.CURIOUS, animation=GuideAnimation.SPEAK),
             interaction=InteractionCue(type=InteractionType.CHOOSE_OPTION, prompt="בחירת דרך", input_key="choose_method", options=[
                 InteractionOption(id="tarot", label="קלפי טארוט"), InteractionOption(id="numerology", label="נומרולוגיה")]))
+    if session.state is WorldState.SPREAD_CHOICE:
+        return ExperienceCommand(**common, scene=SceneId.SECRET_READING_ROOM, world=_world_for(session, SceneId.SECRET_READING_ROOM),
+            guide=GuideCue(dialogue="איזו קריאה מתאימה לך עכשיו?", emotion=GuideEmotion.CURIOUS, animation=GuideAnimation.SPEAK),
+            interaction=InteractionCue(type=InteractionType.CHOOSE_OPTION, prompt="בחירת קריאה", input_key="choose_spread", options=[
+                InteractionOption(id=spread_id, label=label) for spread_id, label in CHOOSABLE_SPREADS]))
     if session.state is WorldState.NUMEROLOGY_NAME:
         return ExperienceCommand(**common, scene=SceneId.SECRET_READING_ROOM, world=_world_for(session, SceneId.SECRET_READING_ROOM),
             guide=GuideCue(dialogue="נתחיל מהשם. איך קוראים לך, בשם מלא?", emotion=GuideEmotion.CURIOUS, animation=GuideAnimation.LISTEN),

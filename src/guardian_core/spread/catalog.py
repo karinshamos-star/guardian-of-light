@@ -84,3 +84,24 @@ DEFAULT_SPREADS = [
         ],
     ),
 ]
+
+# Offered only when the visitor picks the kind of reading; automatic selection never chooses it.
+TIME_SPREAD = SpreadDefinition(
+    spread_id="time-three",
+    name="Past, Present, Direction",
+    supported_needs=[],
+    supported_complexities=[],
+    positions=[
+        SpreadPosition(id="past", label="מה שהיה", purpose="מה שמלווה אותך מהעבר", weight=1.0),
+        SpreadPosition(id="now", label="מה שעכשיו", purpose="מה נוכח ברגע הזה", weight=1.2),
+        SpreadPosition(id="direction", label="כיוון אפשרי", purpose="לאן אפשר לפנות מכאן", weight=1.0),
+    ],
+)
+
+# The kinds of reading a visitor can pick, in the order they are offered.
+CHOOSABLE_SPREADS = [
+    ("single-reflection", "קלף אחד"),
+    ("time-three", "3 קלפים: עבר, הווה, כיוון"),
+    ("decision-three", "3 קלפים: החלטה"),
+    ("complex-five", "5 קלפים: מצב מורכב"),
+]

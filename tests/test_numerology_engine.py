@@ -51,3 +51,14 @@ def test_invalid_input_rejected():
         calculate_profile(birth_date=date(2030, 1, 1), full_name="דנה", today=date(2026, 10, 19))
     with pytest.raises(ValueError):
         calculate_profile(birth_date=date(1990, 1, 1), full_name="Dana", today=date(2026, 10, 19))
+
+
+def test_chart_compounds_and_life_periods():
+    from guardian_core.numerology import calculate_chart
+
+    chart = calculate_chart(first_name="דנה", last_name="לוי", birth_date=date(1990, 3, 15), today=date(2026, 6, 1))
+    assert chart["destiny"] == {"compound": 28, "number": 1}
+    assert [(p["from_age"], p["to_age"]) for p in chart["periods"]] == [(0, 35), (35, 44), (44, 53), (53, None)]
+    assert [p["pinnacle"]["number"] for p in chart["periods"]] == [9, 7, 7, 4]
+    assert [p["challenge"] for p in chart["periods"]] == [3, 5, 2, 2]
+    assert [p["current"] for p in chart["periods"]] == [False, True, False, False]

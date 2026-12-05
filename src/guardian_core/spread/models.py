@@ -30,6 +30,7 @@ class SpreadSelectionRequest(BaseModel):
     question_dna: QuestionDNA
     available_spreads: list[SpreadDefinition] = Field(default_factory=list)
     user_preferences: dict = Field(default_factory=dict)
+    requested_spread_id: str | None = None  # the visitor's own choice
 
 
 class SpreadSelection(BaseModel):

@@ -19,6 +19,7 @@ def run_reading(
     language: Literal["he", "en"] = "he",
     seed: str | None = None,
     allow_clarification: bool = True,
+    spread_id: str | None = None,
 ) -> ReadingOutcome:
     """The Runtime Orchestrator (Guardian Engine Contracts v1.0, §10).
 
@@ -46,7 +47,7 @@ def run_reading(
             clarification_question=dna.clarification_question,
         )
 
-    spread = select_spread(SpreadSelectionRequest(question_dna=dna))
+    spread = select_spread(SpreadSelectionRequest(question_dna=dna, requested_spread_id=spread_id))
     draw = draw_cards(CardDrawRequest(
         card_count=spread.card_count,
         position_ids=[position.id for position in spread.positions],

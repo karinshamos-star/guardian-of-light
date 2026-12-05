@@ -1,13 +1,15 @@
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from guardian_core.ai import AIReadingProvider
 from guardian_core.intent import IntentRequest, classify_intent
 from guardian_core.experience import WorldAction, WorldSession, new_session
+from guardian_core.numerology import calculate_chart
 from guardian_core.reading import run_reading
 from guardian_core.spread import SpreadSelectionRequest, select_spread
 
@@ -33,6 +35,12 @@ class ReadingRequest(IntentRequest):
 class WorldActionRequest(BaseModel):
     action: WorldAction
     payload: dict = {}
+
+
+class NumerologyRequest(BaseModel):
+    first_name: str = Field(min_length=1, max_length=40)
+    last_name: str = Field(default="", max_length=40)
+    birth_date: date
 
 
 WORLD_SESSIONS: dict[str, WorldSession] = {}
@@ -81,6 +89,18 @@ def apply_world_action(session_id: str, request: WorldActionRequest):
     return {"session": _session_view(session), "command": command}
 
 
+@app.post("/v1/numerology")
+def numerology_chart(request: NumerologyRequest):
+    """Computed on request; nothing about the visitor is kept."""
+    if request.birth_date.year < 1900 or request.birth_date > date.today():
+        raise HTTPException(status_code=422, detail="כדאי לבדוק את תאריך הלידה.")
+    try:
+        return calculate_chart(first_name=request.first_name.strip(), last_name=request.last_name.strip(),
+                               birth_date=request.birth_date)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="השם צריך להיכתב באותיות עבריות.") from exc
+
+
 @app.get("/world-demo", include_in_schema=False)
 def world_demo():
     return FileResponse(STATIC_DIR / "world-demo.html")
@@ -88,7 +108,7 @@ def world_demo():
 
 @app.get("/", include_in_schema=False)
 def home():
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "world-demo.html")
 
 
 @app.get("/health", response_model=HealthResponse)

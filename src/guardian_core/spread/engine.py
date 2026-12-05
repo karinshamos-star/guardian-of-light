@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from guardian_core.intent.models import CoreNeed, SafetyFlag
 
-from .catalog import DEFAULT_SPREADS
+from .catalog import DEFAULT_SPREADS, TIME_SPREAD
 from .models import SpreadDefinition, SpreadSelection, SpreadSelectionRequest
 
 CRISIS_FLAGS = {
@@ -44,6 +44,12 @@ def select_spread(request: SpreadSelectionRequest) -> SpreadSelection:
     if dna.clarification_required:
         raise ValueError("Spread selection requires a resolved Question DNA profile.")
 
+    if request.requested_spread_id:
+        chosen = next((s for s in [*catalog, TIME_SPREAD] if s.spread_id == request.requested_spread_id), None)
+        if chosen is None:
+            raise ValueError("Unknown spread.")
+        return _selection(chosen, 1.0, "Chosen by the visitor.")
+
     scored = sorted(
         ((spread, _candidate_score(spread, request)) for spread in catalog),
         key=lambda item: (-item[1], item[0].card_count, item[0].spread_id),
@@ -58,11 +64,15 @@ def select_spread(request: SpreadSelectionRequest) -> SpreadSelection:
         f"'{dna.core_need.value}' and complexity '{dna.complexity}'."
     )
 
+    return _selection(selected, score, reason)
+
+
+def _selection(spread: SpreadDefinition, score: float, reason: str) -> SpreadSelection:
     return SpreadSelection(
-        spread_id=selected.spread_id,
-        spread_version=selected.version,
+        spread_id=spread.spread_id,
+        spread_version=spread.version,
         reason=reason,
-        positions=selected.positions,
-        card_count=selected.card_count,
+        positions=spread.positions,
+        card_count=spread.card_count,
         confidence=round(score, 2),
     )

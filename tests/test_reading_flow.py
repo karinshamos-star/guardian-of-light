@@ -7,7 +7,7 @@ client = TestClient(app)
 def test_home_page_is_available():
     response = client.get("/")
     assert response.status_code == 200
-    assert "שומר האור" in response.text
+    assert "הספרייה הרוחנית" in response.text
 
 
 def test_end_to_end_reading():

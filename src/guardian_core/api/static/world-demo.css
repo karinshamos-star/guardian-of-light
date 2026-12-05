@@ -16,7 +16,7 @@
 
 .reading-content{margin:18px 0 0}
 .cards{display:flex;justify-content:center;gap:14px;margin-bottom:16px}
-.card{width:160px;padding:0;border:0;background:none;color:inherit;cursor:pointer;perspective:900px;animation:rise .7s both}
+.card{width:160px;flex:0 1 160px;min-width:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;perspective:900px;animation:rise .7s both}
 .card__inner{position:relative;display:block;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .card.is-open .card__inner{transform:rotateY(180deg)}
 .card__back,.card__face{position:absolute;inset:0;display:grid;place-items:center;padding:12px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -271,3 +271,38 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
   .chat-header button{padding:10px 20px;font-size:15px}
   .question input{font-size:18px}.question button{width:52px;height:52px}
 }
+
+/* Journey and insights pages. */
+.page__body{position:relative;display:flex;flex-direction:column;gap:14px;max-width:760px;margin:-40px auto 0;padding:0 18px 32px}
+.page__body h2{margin:0}
+.page__body .panel{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.page__body small{color:var(--muted)}
+.page__body p{overflow-wrap:anywhere}
+.station summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%;cursor:pointer;list-style:none}
+.station summary p{flex-basis:100%}
+.station summary::after{content:"⌄";margin-inline-start:auto;order:1;font-size:20px;color:var(--soft-plum)}
+.station[open] summary::after{content:"⌃"}
+.station:not([open]){display:block}
+.station label{display:block;width:100%;font-weight:700}
+.station textarea{display:block;width:100%;margin-top:6px;padding:10px 14px;border:1px solid var(--border);border-radius:14px;background:var(--cream);font:inherit;font-weight:400;color:var(--deep-plum);resize:vertical}
+.link{padding:0;border:0;background:none;color:var(--soft-plum);font-size:13px;text-decoration:underline;cursor:pointer}
+.journey .secondary{margin-top:6px}
+.stations li.is-done i{border-color:#5f8a52;background:#5f8a52;color:#fff}
+.stations li.is-active i{border-color:var(--soft-plum);background:var(--soft-plum);color:#fff}
+.insight .more{padding:0;border:0;background:none;color:var(--gold);font-weight:700;cursor:pointer}
+.page__body .station{display:block}.station label{margin-top:12px}
+
+/* numerology page */
+.page__body .number-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
+.number-form label { display: grid; gap: 4px; font-weight: 600; }
+.number-form input { font: inherit; width: 100%; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(190, 150, 80, .45); background: rgba(255, 255, 255, .8); color: inherit; }
+.number-form .error { grid-column: 1 / -1; margin: 0; }
+.number-form .error:empty { display: none; }
+#numberResult { display: grid; gap: 22px; }
+.number-section > h2, .number-section > p { margin: 0 0 6px; }
+.number-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-top: 10px; }
+.page__body .number-grid .panel { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.number-grid h3, .number-grid p { margin: 0; }
+.number-card__value { font-family: "Frank Ruhl Libre", serif; font-size: 2.2rem; }
+.period.is-current { outline: 2px solid rgba(190, 150, 80, .85); }
+.number-grid:has(.period) { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
