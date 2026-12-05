@@ -159,7 +159,7 @@ const SOURCES = {
   numerology: ["נומרולוגיה", '<path d="M12 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0 0a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/>', "url('/static/assets/home-gate.jpg') center 42% / cover"],
 };
 const sourceOf = (insight) => insight.source || ((insight.cards || "").includes(" · ") ? "numerology" : "tarot");
-const view = { search: "", source: "all", newest: true, list: false };
+const view = { search: "", source: "all", newest: true };
 
 function select(label, options, value, onChange) {
   const wrap = element("label", label, "tool-pill");
@@ -246,7 +246,6 @@ function renderInsights() {
       && (!text || [i.question, i.reflection, i.action, i.cards].join(" ").includes(text)));
     if (!view.newest) shownNow.reverse();
     count.textContent = all.length === 1 ? "תובנה אחת נשמרה" : `${all.length} תובנות נשמרו`;
-    grid.classList.toggle("is-list", view.list);
     grid.replaceChildren(...shownNow.map((insight) => insightCard(insight, draw)));
     if (!shownNow.length) {
       grid.appendChild(element("p", all.length
@@ -256,23 +255,7 @@ function renderInsights() {
   };
 
   search.addEventListener("input", () => { view.search = search.value; draw(); });
-  const toggle = element("div", "", "view-toggle");
-  const modes = [[false, "תצוגת כרטיסים", '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'],
-    [true, "תצוגת רשימה", '<path d="M8 6h12M8 12h12M8 18h12M4 6h.5M4 12h.5M4 18h.5"/>']];
-  const buttons = modes.map(([list, label, paths]) => {
-    const el = button("", "", () => {
-      view.list = list;
-      buttons.forEach((other, i) => other.setAttribute("aria-pressed", String(modes[i][0] === list)));
-      draw();
-    });
-    el.setAttribute("aria-label", label);
-    el.setAttribute("aria-pressed", String(view.list === list));
-    el.appendChild(icon(paths));
-    return el;
-  });
-  toggle.append(...buttons);
   tools.append(
-    toggle,
     select("מיון:", [["new", "חדש ביותר"], ["old", "ישן ביותר"]], view.newest ? "new" : "old", (v) => { view.newest = v === "new"; draw(); }),
     select("סינון:", [["all", "הכל"], ...Object.entries(SOURCES).map(([id, [name]]) => [id, name]), ["star", "מועדפות"]], view.source, (v) => { view.source = v; draw(); }),
     search,
