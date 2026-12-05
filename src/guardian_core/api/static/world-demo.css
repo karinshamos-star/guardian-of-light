@@ -278,19 +278,11 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .page__body .panel{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .page__body small{color:var(--muted)}
 .page__body p{overflow-wrap:anywhere}
-.station summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:100%;cursor:pointer;list-style:none}
-.station summary p{flex-basis:100%}
-.station summary::after{content:"⌄";margin-inline-start:auto;order:1;font-size:20px;color:var(--soft-plum)}
-.station[open] summary::after{content:"⌃"}
-.station:not([open]){display:block}
-.station label{display:block;width:100%;font-weight:700}
-.station textarea{display:block;width:100%;margin-top:6px;padding:10px 14px;border:1px solid var(--border);border-radius:14px;background:var(--cream);font:inherit;font-weight:400;color:var(--deep-plum);resize:vertical}
 .link{padding:0;border:0;background:none;color:var(--soft-plum);font-size:13px;text-decoration:underline;cursor:pointer}
 .journey .secondary{margin-top:6px}
 .stations li.is-done i{border-color:#5f8a52;background:#5f8a52;color:#fff}
 .stations li.is-active i{border-color:var(--soft-plum);background:var(--soft-plum);color:#fff}
 .insight .more{padding:0;border:0;background:none;color:var(--gold);font-weight:700;cursor:pointer}
-.page__body .station{display:block}.station label{margin-top:12px}
 
 /* numerology page */
 .page__body .number-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: end; }
@@ -306,3 +298,50 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
 .number-card__value { font-family: "Frank Ruhl Libre", serif; font-size: 2.2rem; }
 .period.is-current { outline: 2px solid rgba(190, 150, 80, .85); }
 .number-grid:has(.period) { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+
+/* journey: station stepper and one open station */
+#journeyList { max-width: 1040px; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 8px; border-radius: 999px; background: var(--pearl); border: 1.5px solid #fff; box-shadow: 0 10px 26px rgba(122,62,120,.2); }
+.step { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 0; padding: 10px 6px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--deep-plum); font: inherit; cursor: pointer; }
+.step i { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 1px solid var(--soft-plum); border-radius: 50%; font-style: normal; }
+.step[aria-current] { border-color: #d29a68; background: linear-gradient(180deg,#fbe9cc,#efc995); }
+.step[aria-current] i { background: var(--soft-plum); color: #fff; }
+.step.is-done i { border-color: #5f8a52; background: #5f8a52; color: #fff; }
+.icon { display: grid; place-items: center; flex: none; color: var(--soft-plum); }
+.icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.station-card { padding: 24px 30px; border: 1.5px solid #fff; border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 26px rgba(255,255,255,.65), 0 14px 30px rgba(63,35,66,.16); }
+.station-card header { display: flex; align-items: center; gap: 14px; }
+.station-card header .icon svg { width: 52px; height: 52px; }
+.station-card header .chip { margin-inline-start: auto; white-space: nowrap; }
+.station-note { display: flex; align-items: center; gap: 18px; margin: 18px 0 6px; padding: 12px 18px; border: 1px solid #fff; border-radius: 18px; background: var(--tile); }
+.station-note img { flex: none; width: 78px; height: 78px; border-radius: 50%; object-fit: cover; border: 2px solid #e9bd87; }
+.station-note h3 { margin: 0 0 2px; font-family: var(--heading); }
+.station-question { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 2.4fr); align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); font-family: var(--heading); font-weight: 700; font-size: 18px; }
+.station-question .icon { width: 46px; height: 46px; border-radius: 12px; background: var(--tile); }
+.station-question textarea { width: 100%; padding: 12px 16px; border: 1px solid #d3b3d0; border-radius: 14px; background: rgba(255,255,255,.65); font: 400 16px "Assistant", sans-serif; color: var(--deep-plum); resize: vertical; }
+.station-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; padding-top: 16px; }
+.page__body .saved { margin-inline-end: auto; }
+.saved::before { content: "✓"; display: inline-grid; place-items: center; width: 22px; height: 22px; margin-inline-end: 8px; border-radius: 50%; background: #71894f; color: #fff; font-size: 13px; }
+.page__body .station-hint { margin-top: 14px; text-align: center; color: var(--muted); font-size: 14px; }
+@media (max-width: 760px) {
+  .steps { border-radius: 22px; gap: 2px; padding: 6px 4px; }
+  .step { flex-direction: column; gap: 4px; padding: 8px 0; border-radius: 16px; font-size: 12px; }
+  .step .icon { display: none; }
+  .station-card { padding: 18px 14px; }
+  .station-card header { flex-wrap: wrap; }
+  .station-card header .icon svg { width: 36px; height: 36px; }
+  .station-question { grid-template-columns: auto minmax(0, 1fr); font-size: 16px; }
+  .station-question textarea { grid-column: 1 / -1; }
+  .station-actions > * { flex: 1 1 100%; }
+}
+@media (min-width: 761px) {
+  #journeyList { max-width: 1140px; }
+  .step { display: grid; grid-template-columns: auto auto; grid-template-areas: "num icon" "num name"; justify-content: center; align-content: center; column-gap: 16px; row-gap: 2px; }
+  .step i { grid-area: num; align-self: center; width: 36px; height: 36px; }
+  .step .icon { grid-area: icon; justify-self: center; }
+  .step b { grid-area: name; font-size: 17px; }
+  .step:not(:last-child)::after { content: ""; position: absolute; inset-inline-end: -14px; top: 50%; width: 22px; height: 1px; background: var(--taupe); }
+  .station-card h2 { font-size: 30px; }
+  .station-card header p, .station-note p { font-size: 18px; }
+  .station-note h3 { font-size: 23px; }
+}

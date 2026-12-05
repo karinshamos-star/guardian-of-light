@@ -38,40 +38,121 @@ function renderStationMarks() {
   });
 }
 
+// Per station: icon, a word from Lumina and a hint inside each answer field. DRAFT wording beyond station 1.
+const STATION_LOOK = [
+  ['<path d="M12 5c3 3 3 8 0 12-3-4-3-9 0-12zM12 17c-5 0-8-3-9-8 4 0 8 3 9 8zM12 17c5 0 8-3 9-8-4 0-8 3-9 8zM6 20h12"/>',
+    "אין צורך למצוא את המילים המושלמות. כתבי את מה שעולה בך כרגע.",
+    ["ספרי מה מעסיק אותך בתקופה הזו...", "אפשר להתחיל גם מתחושה אחת קטנה...", "מה היית רוצה להרגיש או להבין אחרת?"]],
+  ['<circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/>',
+    "אין כאן תשובה נכונה. אפשר פשוט להסתכל עלייך בסקרנות.",
+    ["רגע, אדם או פעולה שעולים לך...", "מה קורה בגוף, במחשבה, בהתנהגות...", "תכונה אחת, גם קטנה..."]],
+  ['<path d="M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+    "דפוס שחוזר הוא לא כישלון. הוא משהו שמבקש שיראו אותו.",
+    ["מצב שמרגיש לך מוכר...", "המשפט, כמו שהוא נשמע בתוכך...", "אם עולה זיכרון, אפשר לכתוב אותו..."]],
+  ['<path d="M12 7v12M12 11C9 4 2 3 3 8s5 6 9 4M12 11c3-7 10-8 9-3s-5 6-9 4M12 13c-6 0-7 7-3 6s3-4 3-6zM12 13c6 0 7 7 3 6s-3-4-3-6z"/>',
+    "שינוי לא חייב להיות גדול. צעד קטן שאפשר לעשות מספיק.",
+    ["תגובה אחרת שהיית רוצה לנסות...", "משהו של כמה דקות...", "אדם, מקום, הרגל..."]],
+  ['<path d="M12 2l2.500 7.500L22 12l-7.500 2.500L12 22l-2.500-7.500L2 12l7.500-2.500z"/>',
+    "עצרי לרגע וראי את הדרך שעשית, גם את החלקים השקטים שבה.",
+    ["גם שינוי זעיר נחשב...", "הבנה, תחושה או משפט...", "תזכורת שתדבר אלייך..."]],
+];
+const QUESTION_ICONS = [
+  '<path d="M12 21v-9M12 12C12 8 9 6 4 6c0 4 3 6 8 6zM12 12c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
+  '<path d="M12 20S3 15 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 6-9 11-9 11z"/>',
+  '<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>',
+];
+
+function icon(paths) {
+  const el = element("span", "", "icon");
+  el.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  return el;
+}
+
+function button(text, className, onClick) {
+  const el = element("button", text, className);
+  el.type = "button";
+  el.addEventListener("click", onClick);
+  return el;
+}
+
+let openStation = null; // the station on screen; null means "the first one not finished yet"
+
 function renderJourney() {
   const root = $("#journeyList");
-  root.innerHTML = "";
-  const current = STATIONS.findIndex((_, i) => stationState(i).label !== "הושלמה");
-  STATIONS.forEach(([name, description, questions], index) => {
-    const station = element("details", "", "panel station");
-    station.open = index === current;
-    const summary = element("summary");
-    const title = element("h2", `${index + 1}. ${name}`);
-    const state = element("span", "", "chip");
-    const describeState = () => {
-      const { done, total, label } = stationState(index);
-      state.textContent = `${label} · ${done} מתוך ${total}`;
+  if (openStation === null) openStation = Math.max(0, STATIONS.findIndex((_, i) => stationState(i).label !== "הושלמה"));
+  const index = openStation;
+  const [name, description, questions] = STATIONS[index];
+  const [paths, word, hints] = STATION_LOOK[index];
+  const go = (target) => {
+    openStation = target;
+    renderJourney();
+    $("#journeyPage").scrollTop = 0;
+  };
+
+  const steps = element("nav", "", "steps");
+  steps.setAttribute("aria-label", "תחנות המסע");
+  const marks = STATIONS.map(([title], i) => {
+    const step = button("", "step", () => go(i));
+    const number = element("i");
+    if (i === index) step.setAttribute("aria-current", "step");
+    step.append(number, icon(STATION_LOOK[i][0]), element("b", title));
+    steps.appendChild(step);
+    return () => {
+      const done = stationState(i).label === "הושלמה";
+      step.classList.toggle("is-done", done);
+      number.textContent = done ? "✓" : i + 1;
     };
-    describeState();
-    summary.append(title, state, element("p", description));
-    station.appendChild(summary);
-    questions.forEach((question, q) => {
-      const label = element("label", question);
-      const field = element("textarea");
-      field.rows = 2;
-      field.maxLength = 1000;
-      field.value = answersFor(index)[q] || "";
-      field.addEventListener("input", () => {
-        const answers = [...answersFor(index)];
-        answers[q] = field.value;
-        remember({ journey: { ...memory.journey, [index]: answers } });
-        describeState();
-      });
-      label.appendChild(field);
-      station.appendChild(label);
-    });
-    root.appendChild(station);
   });
+
+  const card = element("section", "", "station-card");
+  const head = element("header");
+  const title = element("div");
+  title.append(element("h2", `${index + 1}. ${name}`), element("p", description));
+  head.append(icon(paths), title, element("span", `תחנה ${index + 1} מתוך ${STATIONS.length}`, "chip"));
+
+  const note = element("aside", "", "station-note");
+  const avatar = element("img");
+  avatar.src = "/static/assets/lumina-avatar.jpg";
+  avatar.alt = "";
+  const words = element("div");
+  words.append(element("h3", "מילה מלומינה ✨"), element("p", word));
+  note.append(avatar, words);
+  card.append(head, note);
+
+  const saved = element("p", "נשמר אוטומטית", "saved");
+  saved.setAttribute("role", "status");
+  questions.forEach((question, q) => {
+    const row = element("label", "", "station-question");
+    const field = element("textarea");
+    field.rows = 2;
+    field.maxLength = 1000;
+    field.placeholder = hints[q];
+    field.value = answersFor(index)[q] || "";
+    field.addEventListener("input", () => {
+      const answers = [...answersFor(index)];
+      answers[q] = field.value;
+      remember({ journey: { ...memory.journey, [index]: answers } });
+      saved.textContent = "נשמר אוטומטית";
+      marks[index]();
+    });
+    row.append(icon(QUESTION_ICONS[q]), element("span", question), field);
+    card.appendChild(row);
+  });
+
+  const last = index === STATIONS.length - 1;
+  const actions = element("div", "", "station-actions");
+  actions.append(
+    saved,
+    button("שמירת התשובות", "secondary", () => {
+      remember({ journey: memory.journey || {} });
+      saved.textContent = "התשובות נשמרו";
+    }),
+    button(last ? "לתובנות שלי ←" : "להמשיך לתחנה הבאה ←", "primary", () => (last ? show("insights") : go(index + 1))),
+  );
+  card.append(actions, element("p", "אפשר לחזור בכל שלב ולערוך. התשובות נשמרות רק בדפדפן הזה.", "station-hint"));
+
+  marks.forEach((mark) => mark());
+  root.replaceChildren(steps, card);
 }
 
 function renderInsights() {
