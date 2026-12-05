@@ -35,6 +35,7 @@ function renderMemory() {
   $("#forget").hidden = !memory.insight && !memory.question;
 }
 
+let opening = null; // Lumina's first line when the conversation grows out of the day's message
 let preferredMethod = null; // set when a tool tile opened the conversation
 let chaining = false; // true while consecutive passthrough steps are being skipped through
 
@@ -195,6 +196,14 @@ function renderReading(command) {
 }
 
 function renderCommand(command) {
+  if (opening && command.interaction?.type === "ask_question") {
+    command = {
+      ...command,
+      guide: { ...command.guide, dialogue: opening },
+      interaction: { ...command.interaction, prompt: "כתבי מה עולה בך" },
+    };
+    opening = null;
+  }
   lastCommand = command;
   // A tool tile already answered "which way?", so don't ask again.
   const offered = command.interaction?.input_key === "choose_method" ? command.interaction.options || [] : [];
@@ -322,7 +331,8 @@ document.querySelectorAll("[data-jump]").forEach((el) => el.addEventListener("cl
   show("home");
   document.getElementById(el.dataset.jump).scrollIntoView({ behavior: memory.calm ? "auto" : "smooth", block: "center" });
 }));
-$("#newChat").addEventListener("click", () => {
+function newConversation(firstLine = null) {
+  opening = firstLine;
   clearTimeout(autoAdvanceTimer);
   lastCommand = null;
   chaining = false;
@@ -332,7 +342,9 @@ $("#newChat").addEventListener("click", () => {
   error.hidden = true;
   started = false;
   show("chat");
-});
+}
+$("#newChat").addEventListener("click", () => newConversation());
+$("#dayTalk").addEventListener("click", () => newConversation(window.dayOpening));
 document.querySelectorAll("[data-soon]").forEach((el) => el.addEventListener("click", () => {
   $("#soon").textContent = `${el.textContent.trim()} ייפתח בהמשך.`;
 }));

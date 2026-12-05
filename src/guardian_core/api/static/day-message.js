@@ -282,4 +282,7 @@
   set("crystalText", b.crystalText);
   set("dayQuestion", b.question);
   set("dayStep", b.step);
+  set("dayTalk", `לדבר עם לומינה על ${b.word}`);
+  // The conversation opened from this page starts from today's question.
+  window.dayOpening = `המסר של היום הוא על ${b.word}. ${b.question}`;
 })();
