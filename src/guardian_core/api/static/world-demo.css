@@ -225,3 +225,49 @@ svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:
   .topics{grid-template-columns:repeat(2,minmax(0,1fr));padding:0;gap:8px}
   .line{max-width:100%;font-size:15px}
 }
+
+/* Surface treatment from the reference: pearly gradients, lit frames, gold-edged tiles. */
+:root{
+  --glass:radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.75),transparent 60%),linear-gradient(165deg,#fbeff2 0%,#f3dfec 45%,#ead3ea 100%);
+  --pearl:linear-gradient(160deg,#fffaf6 0%,#fbeef0 55%,#f4e0ec 100%);
+  --tile:linear-gradient(165deg,#faeaf1 0%,#efd5ea 60%,#e8c9e6 100%);
+  --gold-edge:linear-gradient(150deg,#f9e3bd,#c98f63 35%,#f6d9b4 65%,#b98aa6);
+  --lift:inset 0 1px 0 #fff,inset 0 0 18px rgba(255,255,255,.55),0 6px 16px rgba(122,62,120,.18);
+}
+.talk-panel{border:1.5px solid rgba(255,255,255,.95);border-radius:30px;background:var(--glass);box-shadow:inset 0 0 0 4px rgba(255,255,255,.28),inset 0 0 40px rgba(255,255,255,.6),0 0 0 1px rgba(201,143,99,.35),0 0 34px rgba(255,196,226,.5),0 24px 60px rgba(26,10,30,.5)}
+.chat-header{position:relative;border-bottom:0;padding-bottom:14px}
+.chat-header::after{content:"";position:absolute;inset:auto 0 0;height:1.5px;background:linear-gradient(90deg,transparent,#fff 20%,#e3bfa8 50%,#fff 80%,transparent)}
+.avatar,.line--guide::before{border:2px solid #e9bd87;box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 14px rgba(237,190,132,.65)}
+.primary{border:1px solid #d29a68;background:linear-gradient(180deg,#fbe6c4 0%,#efc690 55%,#dca46f 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 4px 12px rgba(170,104,60,.28)}
+.secondary{border:1px solid #c89ac0;background:linear-gradient(180deg,#fdf1f7,#ead0e8);box-shadow:inset 0 1px 0 #fff,0 3px 10px rgba(122,62,120,.16)}
+.line{border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(201,150,170,.28),0 6px 16px rgba(122,62,120,.13)}
+.line--guide{background:var(--pearl)}
+.line--visitor{background:linear-gradient(160deg,#f7e3f3,#e6c4e6)}
+.log>.line--guide:first-child::after{content:"✦";position:absolute;inset-inline-start:-8px;bottom:-10px;font-size:20px;color:#d9a15f;text-shadow:0 0 10px #ffe2b8}
+.topics button,.tool{border:1px solid transparent;background:var(--tile) padding-box,var(--gold-edge) border-box;box-shadow:var(--lift);transition:transform .2s,box-shadow .2s}
+.topics button:hover:not(:disabled),.tool:hover{border-color:transparent;background:var(--pearl) padding-box,var(--gold-edge) border-box;transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 10px 22px rgba(122,62,120,.26)}
+.topics svg,.tool svg{filter:drop-shadow(0 0 6px rgba(237,190,132,.85))}
+.question{border:1px solid transparent;background:var(--pearl) padding-box,var(--gold-edge) border-box;box-shadow:inset 0 1px 0 #fff,0 0 18px rgba(255,201,164,.4),0 6px 16px rgba(122,62,120,.16)}
+.question button{color:#fff;background:radial-gradient(circle at 35% 30%,#f3cf9c,#c1834f 80%)}
+.question:focus-within{box-shadow:0 0 0 3px rgba(134,73,127,.35)}
+.moons{text-shadow:0 0 8px rgba(237,190,132,.8)}
+.moons::before,.moons::after{background:linear-gradient(90deg,transparent,#d6a98e,transparent)}
+.panel{border:1.5px solid rgba(255,255,255,.95);background:var(--glass);box-shadow:inset 0 0 26px rgba(255,255,255,.65),0 0 0 1px rgba(201,143,99,.25),0 14px 30px rgba(63,35,66,.16)}
+.tools{border:1.5px solid rgba(255,255,255,.95);background:var(--glass);box-shadow:inset 0 0 20px rgba(255,255,255,.6),0 0 0 1px rgba(201,143,99,.25),0 8px 20px rgba(63,35,66,.12)}
+.insight{box-shadow:inset 0 0 0 3px rgba(255,255,255,.1),0 0 24px rgba(237,190,132,.28),0 14px 30px rgba(35,25,66,.28)}
+.side button[aria-current]{border-color:#e9bd87;background:linear-gradient(180deg,rgba(165,97,155,.85),rgba(112,56,118,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 16px rgba(237,190,132,.45)}
+/* Proportions of the reference: larger type, taller tiles, a clearer gold rim. */
+:root{--gold-edge:linear-gradient(150deg,#efc88f,#b9784c 35%,#efcb9e 65%,#a9779c)}
+.topics button,.tool{border-width:1.5px}
+@media (min-width:981px){
+  .talk-panel .line{font-size:18px;max-width:640px}
+  .line--guide{align-self:center;width:min(640px,calc(100% - 130px))}
+  .log>.line--guide:first-child{margin-top:8px}
+  .topics{gap:16px;padding:4px 8% 0}
+  .topics button{min-height:118px;justify-content:center;gap:10px;padding:14px 22px;font-size:18px}
+  .topics svg{width:38px;height:38px}
+  .moons{margin:8px 0;font-size:20px}
+  .chat-title h1{font-size:30px}.chat-title p{font-size:15px}.avatar{width:78px;height:78px}
+  .chat-header button{padding:10px 20px;font-size:15px}
+  .question input{font-size:18px}.question button{width:52px;height:52px}
+}
