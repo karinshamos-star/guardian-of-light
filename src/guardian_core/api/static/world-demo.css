@@ -9,15 +9,10 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 [hidden]{display:none!important}
 
-.world{position:relative;height:100dvh;display:flex;flex-direction:column;isolation:isolate}
+.world{position:relative;height:100dvh;display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:minmax(0,1fr);isolation:isolate}
 .world__background{position:absolute;inset:0;z-index:-1;background:url('/static/assets/bg-reading-nook.jpg') center/cover no-repeat}
 
-.topbar{display:flex;align-items:center;justify-content:space-between;height:64px;flex:none;padding:0 clamp(16px,3vw,32px);background:var(--cream);border-bottom:1px solid var(--border)}
-.brand{color:var(--deep-plum);text-decoration:none;font-family:var(--heading);font-weight:700;font-size:24px;letter-spacing:.02em}
-.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
-.status i{width:9px;height:9px;border-radius:50%;background:#6E8F76}
-
-.welcome{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;width:min(720px,calc(100% - 32px));margin:20px auto;padding:20px;border:1px solid var(--border);border-radius:28px;background:rgba(245,231,232,.96);box-shadow:0 24px 70px rgba(26,10,30,.45)}
+.welcome{min-height:0;display:flex;flex-direction:column;gap:12px;width:min(720px,calc(100% - 32px));margin:20px auto;justify-self:center;padding:20px;border:1px solid var(--border);border-radius:28px;background:rgba(245,231,232,.96);box-shadow:0 24px 70px rgba(26,10,30,.45)}
 .chat-header{display:flex;align-items:center;gap:14px}
 .avatar{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:center 18%;border:2px solid var(--gold);background:var(--lavender)}
 .welcome h1{margin:0;font-family:var(--heading);font-weight:700;font-size:26px;color:var(--deep-plum)}
@@ -30,14 +25,15 @@
 
 .reading-content{margin:18px 0 0}
 .cards{display:flex;justify-content:center;gap:14px;margin-bottom:16px}
-.card{width:130px;padding:0;border:0;background:none;color:inherit;cursor:pointer;perspective:900px;animation:rise .7s both}
-.card__inner{position:relative;display:block;height:200px;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.card{width:160px;padding:0;border:0;background:none;color:inherit;cursor:pointer;perspective:900px;animation:rise .7s both}
+.card__inner{position:relative;display:block;aspect-ratio:2/3;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .card.is-open .card__inner{transform:rotateY(180deg)}
 .card__back,.card__face{position:absolute;inset:0;display:grid;place-items:center;padding:12px;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .card__back{font-size:34px;color:var(--gold);background:radial-gradient(circle at 50% 45%,var(--soft-plum),var(--deep-plum) 75%);box-shadow:inset 0 0 0 6px var(--deep-plum),inset 0 0 0 7px var(--gold)}
 .card__face{transform:rotateY(180deg);font-family:var(--heading);font-size:21px;line-height:1.35;text-align:center;color:var(--deep-plum);background:linear-gradient(170deg,var(--cream),var(--rose));border:2px solid var(--gold)}
 .card:hover .card__back,.card.is-current .card__face{filter:drop-shadow(0 6px 14px rgba(63,35,66,.35))}
 .card:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--soft-plum);outline-offset:3px}
+.card__face--art{padding:0;border:0;overflow:hidden;background:#0b0618}.card__face--art img{display:block;width:100%;height:100%;object-fit:contain}
 .card__position{display:block;margin-top:8px;color:var(--deep-plum);font-size:13px;font-weight:700}
 .card-story{margin:0 0 16px;padding:18px 20px;border-radius:16px;background:var(--cream);font-size:18px;line-height:1.75;text-align:start;white-space:pre-line}
 
@@ -64,11 +60,140 @@
 
 @media (max-width:760px){
   .world__background{background-image:url('/static/assets/bg-mobile.jpg');background-position:center top}
-  .topbar{height:56px}.brand{font-size:21px}
   .welcome{width:calc(100% - 20px);margin:10px auto;padding:12px;border-radius:22px}
   .avatar{width:48px;height:48px}.welcome h1{font-size:21px}
   .chat{padding:12px}.line{max-width:92%;font-size:16px}
-  .cards{gap:8px}.card{flex:1;min-width:0;max-width:110px}.card__inner{height:160px}.card__face{font-size:16px;padding:6px}
+  .cards{gap:8px}.card{flex:1;min-width:0;max-width:110px}.card__face{font-size:16px;padding:6px}
   .card-story{font-size:17px;padding:14px}
   .takeaway{grid-template-columns:1fr}
 }
+
+/* Navigation: one plum surface with the art resting at its foot; a tab bar on mobile. */
+.side{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:28px;min-height:0;padding:26px 14px;background:#3a1f45}
+.side::after{content:"";position:absolute;inset:auto 0 0;aspect-ratio:266/315;z-index:-1;pointer-events:none;background:url('/static/assets/home-sidebar.jpg') center bottom/cover;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+.brand{color:var(--cream);text-decoration:none;font-family:var(--heading);font-weight:700;font-size:24px;text-align:center}
+.brand b{color:var(--gold)}
+.brand span{display:block;font-size:13px;font-weight:500;color:var(--lavender)}
+.side__items{display:flex;flex-direction:column;gap:6px}
+.side button{display:flex;align-items:center;gap:12px;padding:11px 18px;border:1px solid transparent;border-radius:999px;background:none;color:var(--cream);cursor:pointer;text-align:start}
+.side button[aria-current]{border-color:var(--gold);background:rgba(134,73,127,.75)}
+.side button:disabled{cursor:default;opacity:.45}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+.home{min-height:0;overflow-y:auto;background:linear-gradient(180deg,var(--ivory),#ecdcea)}
+.hero{min-height:230px;display:flex;flex-direction:column;align-items:flex-start;padding:24px clamp(20px,3vw,40px) 60px;color:var(--cream);text-shadow:0 2px 12px rgba(26,10,30,.85);background:linear-gradient(to left,rgba(44,22,56,.75),rgba(44,22,56,0) 70%),url('/static/assets/home-hero.jpg') center 62%/cover}
+.hero h1{margin:4px 0;font-family:var(--heading);font-size:clamp(28px,3.4vw,40px)}
+.hero p{margin:0;line-height:1.5}
+.home__body{position:relative;display:grid;grid-template-columns:minmax(0,8fr) minmax(0,5fr);gap:16px;max-width:1160px;margin:-48px auto 0;padding:0 18px 28px}
+.home h2{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-family:var(--heading);font-size:20px}
+.home p{margin:0;line-height:1.55}
+.panel{padding:18px;border:1px solid var(--border);border-radius:22px;background:rgba(255,247,243,.96);box-shadow:0 12px 30px rgba(63,35,66,.12)}
+.main-column{order:-1;display:flex;flex-direction:column;gap:16px;min-width:0}
+.feature,.lumina{display:flex;gap:20px;flex:1}
+.feature img{order:1;width:34%;max-width:210px;min-height:180px;object-fit:cover;border-radius:16px}
+.feature>div,.lumina>div{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px}
+.feature h2{margin:4px 0 0;font-size:23px}
+.chip{display:inline-block;padding:3px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--cream);background:var(--soft-plum)}
+.feature .primary{margin-top:10px;min-width:180px}
+.lumina{padding:10px}
+.lumina img{order:1;width:44%;max-width:290px;min-height:170px;object-fit:cover;object-position:40% 30%;border-radius:16px}
+.lumina>div{flex:1;padding:8px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.primary{border:0;border-radius:999px;padding:12px 26px;color:var(--deep-plum);background:var(--gold-grad);font-weight:700;cursor:pointer}
+.secondary{border:1px solid #c9925f;border-radius:999px;padding:9px 20px;color:var(--deep-plum);background:var(--cream);font-weight:700;cursor:pointer}
+.journey>p{padding-bottom:12px;border-bottom:1px solid var(--border);font-size:14px}
+.stations{margin:12px 0 0;padding:0;list-style:none}
+.stations li{position:relative;display:flex;flex-direction:column;min-height:58px;padding-inline-start:46px}
+.stations i{position:absolute;inset-inline-start:0;top:4px;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--soft-plum);border-radius:50%;font-style:normal;font-size:13px;background:var(--cream);z-index:1}
+.stations li+li::before{content:"";position:absolute;inset-inline-start:13px;top:-28px;height:34px;width:1px;background:var(--taupe)}
+.stations b{font-family:var(--heading);font-size:17px}.stations span{font-size:13px;color:var(--muted)}
+.group{min-width:0}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px;border:1px solid var(--border);border-radius:20px;background:rgba(255,247,243,.8)}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:90px;padding:8px 4px;border:1px solid var(--border);border-radius:14px;background:var(--rose);color:var(--deep-plum);font-size:14px;font-weight:700;text-align:center;cursor:pointer}
+.tool svg{width:30px;height:30px;color:var(--soft-plum)}
+.tool:hover,.secondary:hover{border-color:var(--soft-plum)}
+.home .soon{grid-column:1/-1;margin:-10px 0 -6px;font-size:12px;color:var(--muted);text-align:center}
+.insight{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;min-height:170px;padding:20px 28px;border:1px solid var(--gold);border-radius:22px;color:var(--cream);background:linear-gradient(to left,rgba(35,25,66,.88),rgba(35,25,66,.15)),url('/static/assets/home-night.jpg') center 35%/cover}
+.insight .chip{border:1px solid var(--gold);background:rgba(63,35,66,.7)}
+.insight #lastInsight{max-width:32em;font-family:var(--heading);font-size:21px}
+.insight__source{max-width:40em;font-size:14px}
+#forget{padding:0;border:0;background:none;color:var(--lavender);font-size:13px;text-decoration:underline;cursor:pointer}
+
+/* Reference details */
+.side__items{gap:0}
+.side__items button{position:relative;margin-bottom:9px}
+.side__items button:not(:last-child)::after{content:"";position:absolute;inset:auto 16px -6px;height:1px;background:rgba(217,192,222,.18)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px 2px rgba(237,190,132,.8)}
+.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.actions svg{width:18px;height:18px}
+.insight{position:relative}
+.insight .quill{position:absolute;inset-inline-start:22px;top:34px;width:40px;height:68px;color:#e8b7a8}
+.insight>:not(.quill){margin-inline-start:52px}
+/* Tighter on desktop, so the whole home screen fits one view as in the reference. */
+@media (min-width:981px){
+  .hero{min-height:196px;padding-top:18px}
+  .home__body{margin-top:-40px;gap:14px;padding-bottom:18px}
+  .main-column{gap:14px}
+  .panel{padding:14px 18px}
+  .feature img{min-height:150px;max-height:190px}
+  .lumina{padding:10px}.lumina img{min-height:150px;max-height:180px}
+  .stations{margin-top:8px}.stations li{min-height:54px}.stations li+li::before{top:-24px;height:30px}
+  .tool{min-height:80px}
+  .insight{min-height:148px;padding:14px 28px}
+}
+
+/* The visitor's own corner, at the foot of the sidebar. */
+.side::after{bottom:80px}
+.side .profile{display:flex;gap:10px;margin-top:auto;padding:8px 12px;border:1px solid rgba(217,192,222,.35);background:rgba(58,31,69,.8)}
+.profile__avatar{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;font-size:22px;color:var(--cream);background:radial-gradient(circle,#b886c4,#6d3b7d)}
+.profile__text{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.profile__text b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile__text small{padding:0;border:0;font-weight:400;color:var(--lavender)}
+.profile-dialog{width:min(360px,calc(100% - 32px));padding:22px;border:1px solid var(--border);border-radius:22px;color:var(--deep-plum);background:var(--cream)}
+.profile-dialog::backdrop{background:rgba(26,10,30,.55)}
+.profile-dialog h2{margin:0 0 12px;font-family:var(--heading)}
+.profile-dialog input{display:block;width:100%;margin:6px 0;padding:12px 16px;border:1px solid var(--border);border-radius:14px}
+.profile-dialog p{margin:0;font-size:13px;color:var(--muted)}
+
+@media (max-width:980px){
+  .home__body{grid-template-columns:minmax(0,1fr)}
+
+}
+@media (max-width:760px){
+  .world{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+  .side{order:2;padding:6px}
+  .side .brand,.side::after{display:none}
+  .side__items{flex-direction:row;gap:2px}
+  .side button{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:7px 2px;font-size:11px;text-align:center;border-radius:14px}
+  .hero{min-height:200px}
+  .home__body{margin-top:-44px;padding:0 12px 20px}
+  .feature,.lumina{flex-direction:column;gap:12px}
+  .feature img,.lumina img{order:0;width:100%;max-width:none;height:150px;min-height:0}
+  .tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .side .profile{position:fixed;top:10px;left:10px;z-index:2;padding:2px;border-radius:50%}
+  .profile__text,.profile svg{display:none}
+}
+@media (max-width:760px){.side__items button{margin-bottom:0}.side__items button:not(:last-child)::after{display:none}.side__items .dot{display:none}}
+/* Artwork supplied for the home screen. */
+.avatar{object-position:center}
+.side::after{aspect-ratio:386/380}
+.hero{background-position:center,left 66%}
+@media (min-width:981px){.hero{min-height:250px}}
+.insight{background:linear-gradient(to left,rgba(35,25,66,.55),rgba(35,25,66,0) 65%),url('/static/assets/home-night.jpg') left center/cover}
+.lumina img{object-position:35% 30%}
+
+.profile-dialog h3{margin:16px 0 4px;font-family:var(--heading);font-size:16px}
+.profile-dialog .check{display:flex;align-items:center;gap:8px;margin-top:8px;cursor:pointer}
+.profile-dialog input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--soft-plum)}
+.profile-dialog .link{padding:0;border:0;background:none;color:var(--soft-plum);font-weight:700;text-decoration:underline;cursor:pointer}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+/* The day's message, opened from the home card. */
+.day__body{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:900px;margin:-40px auto 0;padding:0 18px 32px}
+.day__body .wide{grid-column:1/-1}
+.day__body .sum{margin:-4px 0 8px;font-size:13px;color:var(--soft-plum);text-align:right}
+.day__body .note{font-size:13px;color:var(--muted);text-align:center}
+.day__body .actions{justify-content:center;margin:0}
+@media (max-width:760px){.day__body{grid-template-columns:minmax(0,1fr);padding:0 12px 20px}}

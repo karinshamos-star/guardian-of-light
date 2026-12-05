@@ -97,6 +97,7 @@ def create_reading(question_dna, spread, draw):
             "position": position.label,
             "card": card.name_he,
             "text": _card_section_text(card),
+            "image": f"/static/assets/cards/{card.card_id}.jpg" if card.card_id.startswith("major-") else None,
         })
 
     central = (

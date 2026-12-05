@@ -11,6 +11,31 @@ const readingContent = $("#readingContent");
 let sessionId = null;
 let lastCommand = null;
 let autoAdvanceTimer = null;
+// What the home screen recalls is only what really happened here, kept in this browser alone.
+const MEMORY_KEY = "guardian.home";
+let memory = {};
+try { memory = JSON.parse(localStorage.getItem(MEMORY_KEY)) || {}; } catch { /* storage unavailable */ }
+
+function remember(update) {
+  memory = update ? { ...memory, ...update } : {};
+  try { localStorage.setItem(MEMORY_KEY, JSON.stringify(memory)); } catch { /* storage unavailable */ }
+  renderMemory();
+}
+
+function renderMemory() {
+  document.documentElement.classList.toggle("calm", Boolean(memory.calm));
+  $("#profileName").textContent = memory.name || "האזור שלי";
+  $("#greeting").textContent = memory.name ? `היי ${memory.name}, טוב שהגעת ✨` : "היי, טוב שהגעת ✨";
+  $("#luminaMemory").textContent = memory.question
+    ? `בפעם הקודמת שאלת: "${memory.question}". רוצה לדבר על זה היום?`
+    : "אני כאן להקשיב. אפשר להתחיל מכל מקום.";
+  $("#lastInsight").textContent = memory.insight || "אחרי הקריאה הראשונה, השאלה שכדאי לקחת איתך תופיע כאן.";
+  $("#insightSource").textContent = memory.question ? `מתוך הקריאה על: "${memory.question}"` : "";
+  $("#insightSource").hidden = !memory.insight || !memory.question;
+  $("#forget").hidden = !memory.insight && !memory.question;
+}
+
+let preferredMethod = null; // set when a tool tile opened the conversation
 let chaining = false; // true while consecutive passthrough steps are being skipped through
 
 // Maps an ExperienceCommand's interaction.type to the WorldAction it must send back.
@@ -143,18 +168,27 @@ function renderReading(command) {
       cardsRoot.querySelectorAll(".is-current").forEach((el) => el.classList.remove("is-current"));
       card.classList.add("is-current");
       story.textContent = section.text;
-      requestAnimationFrame(() => story.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+      requestAnimationFrame(() => story.scrollIntoView({ block: "nearest", behavior: memory.calm ? "auto" : "smooth" }));
       opened.add(index);
       if (opened.size === sections.length) {
         after.hidden = false;
         interactionEl.hidden = false;
       }
     });
+    if (section.image) {
+      const art = document.createElement("img");
+      art.src = section.image;
+      art.alt = "";
+      const face = card.querySelector(".card__face");
+      face.classList.add("card__face--art");
+      face.replaceChildren(art);
+    }
     cardsRoot.appendChild(card);
   });
   $("#action").textContent = result.grounded_action || "";
   $("#reflection").textContent = result.reflection_question || "";
   $("#closing").textContent = result.closing || "";
+  if (result.reflection_question) remember({ insight: result.reflection_question });
   $(".takeaway").hidden = !result.grounded_action && !result.reflection_question;
   readingContent.hidden = false;
   return true;
@@ -162,6 +196,14 @@ function renderReading(command) {
 
 function renderCommand(command) {
   lastCommand = command;
+  // A tool tile already answered "which way?", so don't ask again.
+  const offered = command.interaction?.input_key === "choose_method" ? command.interaction.options || [] : [];
+  const preset = offered.find((option) => option.id === preferredMethod);
+  if (preset) {
+    preferredMethod = null;
+    sendAction("choose_method", { option_id: preset.id }, preset.label);
+    return;
+  }
   const passthrough = Boolean(command.interaction && command.interaction.auto_advance_seconds);
   // Consecutive passthrough steps collapse into one: keep the first step's text on screen
   // and skip quickly through the rest, so only one message is shown before the next real input.
@@ -185,6 +227,7 @@ async function sendAction(action, payload, answer) {
   error.hidden = true;
   interactionEl.innerHTML = "";
   const echo = say(answer, "visitor");
+  if (payload.question) remember({ question: payload.question, insight: null });
   chat.scrollTop = chat.scrollHeight;
   try {
     const response = await fetch(`/v1/world/sessions/${sessionId}/actions`, {
@@ -215,15 +258,31 @@ async function sendAction(action, payload, answer) {
   }
 }
 
+async function post(url, body) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body && JSON.stringify(body),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error("לא הצלחתי לפתוח את השער.");
+  return data;
+}
+
+// The arrival scenes are walked through silently, so the conversation opens on one line: the question.
 async function start() {
   loading.hidden = false;
   try {
-    const response = await fetch("/v1/world/sessions", { method: "POST" });
-    const data = await response.json();
-    if (!response.ok) throw new Error("לא הצלחתי לפתוח את השער.");
+    const data = await post("/v1/world/sessions");
     sessionId = data.session.session_id;
-    renderCommand(data.command);
+    let command = data.command;
+    while (command.interaction.type !== "ask_question") {
+      const { action, buildPayload } = actionFor(command.interaction);
+      command = (await post(`/v1/world/sessions/${sessionId}/actions`, { action, payload: buildPayload() })).command;
+    }
+    renderCommand(command);
   } catch (e) {
+    started = false;
     error.textContent = e.message;
     error.hidden = false;
   } finally {
@@ -231,4 +290,94 @@ async function start() {
   }
 }
 
-start();
+let started = false;
+
+function show(view) {
+  $("#home").hidden = view !== "home";
+  $("#day").hidden = view !== "day";
+  $("#day").scrollTop = 0;
+  $("#welcome").hidden = view !== "chat";
+  document.querySelectorAll(".side [data-view]").forEach((el) => {
+    if (el.dataset.view === view) el.setAttribute("aria-current", "page");
+    else el.removeAttribute("aria-current");
+  });
+  if (view === "chat" && !started) {
+    started = true;
+    start();
+  }
+  if (started) {
+    $("#talk span").textContent = "להמשיך את השיחה";
+    $("#talk").className = "primary";
+    $("#newChat").hidden = false;
+  }
+}
+
+document.querySelectorAll("[data-view]").forEach((el) => el.addEventListener("click", () => show(el.dataset.view)));
+document.querySelectorAll("[data-method]").forEach((el) => el.addEventListener("click", () => {
+  preferredMethod = el.dataset.method;
+  show("chat");
+  if (lastCommand?.interaction.input_key === "choose_method") renderCommand(lastCommand);
+}));
+document.querySelectorAll("[data-jump]").forEach((el) => el.addEventListener("click", () => {
+  show("home");
+  document.getElementById(el.dataset.jump).scrollIntoView({ behavior: memory.calm ? "auto" : "smooth", block: "center" });
+}));
+$("#newChat").addEventListener("click", () => {
+  clearTimeout(autoAdvanceTimer);
+  lastCommand = null;
+  chaining = false;
+  log.innerHTML = "";
+  interactionEl.innerHTML = "";
+  readingContent.hidden = true;
+  error.hidden = true;
+  started = false;
+  show("chat");
+});
+document.querySelectorAll("[data-soon]").forEach((el) => el.addEventListener("click", () => {
+  $("#soon").textContent = `${el.textContent.trim()} ייפתח בהמשך.`;
+}));
+$("#profile").addEventListener("click", () => {
+  $("#nameInput").value = memory.name || "";
+  $("#profileDialog").returnValue = "";
+  $("#calm").checked = Boolean(memory.calm);
+  $("#settingsStatus").textContent = "";
+  disarm();
+  $("#profileDialog").showModal();
+});
+$("#profileDialog").addEventListener("close", () => {
+  if ($("#profileDialog").returnValue === "save") remember({ name: $("#nameInput").value.trim() });
+});
+$("#calm").addEventListener("change", () => remember({ calm: $("#calm").checked }));
+// Deleting takes a second tap on the same button.
+const deletions = {
+  clearHistory: () => {
+    remember({ question: null, insight: null });
+    $("#settingsStatus").textContent = "ההיסטוריה נמחקה.";
+  },
+  clearAll: () => {
+    remember(null);
+    location.reload();
+  },
+};
+function disarm() {
+  Object.keys(deletions).forEach((id) => {
+    const button = document.getElementById(id);
+    if (button.dataset.label) button.textContent = button.dataset.label;
+    delete button.dataset.label;
+  });
+}
+Object.entries(deletions).forEach(([id, run]) => document.getElementById(id).addEventListener("click", (event) => {
+  const button = event.currentTarget;
+  if (button.dataset.label) {
+    disarm();
+    run();
+    return;
+  }
+  disarm();
+  button.dataset.label = button.textContent;
+  button.textContent = "ללחוץ שוב לאישור";
+}));
+$("#forget").addEventListener("click", () => remember({ question: null, insight: null }));
+renderMemory();
+$("#today").textContent = new Intl.DateTimeFormat("he-IL", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+show("home");

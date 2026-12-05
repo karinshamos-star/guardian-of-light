@@ -18,6 +18,7 @@ class ReadingSection(BaseModel):
     position: str = Field(min_length=1)
     card: str = Field(min_length=1)
     text: str = Field(min_length=1)
+    image: str | None = None
 
 
 class ReadingResult(BaseModel):
