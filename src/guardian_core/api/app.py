@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from guardian_core.ai import AIReadingProvider
 from guardian_core.intent import IntentRequest, classify_intent
 from guardian_core.experience import WorldAction, WorldSession, new_session
-from guardian_core.numerology import calculate_chart
+from guardian_core.numerology import calculate_chart, calculate_couple
 from guardian_core.reading import run_reading
 from guardian_core.spread import SpreadSelectionRequest, select_spread
 
@@ -41,6 +41,11 @@ class NumerologyRequest(BaseModel):
     first_name: str = Field(min_length=1, max_length=40)
     last_name: str = Field(default="", max_length=40)
     birth_date: date
+
+
+class CoupleRequest(BaseModel):
+    first: NumerologyRequest
+    second: NumerologyRequest
 
 
 WORLD_SESSIONS: dict[str, WorldSession] = {}
@@ -99,6 +104,18 @@ def numerology_chart(request: NumerologyRequest):
                                birth_date=request.birth_date)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="השם צריך להיכתב באותיות עבריות.") from exc
+
+
+@app.post("/v1/numerology/couple")
+def numerology_couple(request: CoupleRequest):
+    """Computed on request; nothing about either person is kept."""
+    people = [request.first, request.second]
+    if any(p.birth_date.year < 1900 or p.birth_date > date.today() for p in people):
+        raise HTTPException(status_code=422, detail="כדאי לבדוק את תאריכי הלידה.")
+    try:
+        return {"rows": calculate_couple(first=request.first.model_dump(), second=request.second.model_dump())}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="השמות צריכים להיכתב באותיות עבריות.") from exc
 
 
 @app.get("/world-demo", include_in_schema=False)

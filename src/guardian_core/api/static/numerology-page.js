@@ -95,3 +95,63 @@ $("#numberForm").addEventListener("submit", async (event) => {
     status.textContent = e.message;
   }
 });
+
+// Couple view. DRAFT wording, waiting for approval. It offers things to talk about, never a verdict.
+const COUPLE_ROW = {
+  first_name: ["שם פרטי", "איך כל אחד פוגש את העולם ביומיום."],
+  birth_day: ["יום לידה", "נטיות טבעיות שמביאים לקשר."],
+  destiny: ["שביל גורל", "הכיוון שכל אחד הולך אליו."],
+  vowels: ["אהו\"י", "מה שמניע מבפנים, גם כשלא אומרים אותו."],
+  consonants: ["עיצורים", "מה שרואים כלפי חוץ."],
+  full_name: ["שם מלא", "הביטוי השלם של כל אחד."],
+  year: ["שנה אישית", "הנושא שמעסיק כל אחד בתקופה הזו."],
+};
+const TOGETHER_MEANING = {
+  1: ["כאן יש אנרגיה של התחלה ויוזמה.", "מי מוביל כרגע, והאם יש מקום לשניכם?"],
+  2: ["כאן יש מקום להקשבה ולשותפות.", "מתי הרגשתם לאחרונה שבאמת שמעו אתכם?"],
+  3: ["כאן יש שיחה, יצירה ושמחה.", "מה כיף לכם לעשות יחד, ומתי זה קרה בפעם האחרונה?"],
+  4: ["כאן יש הזמנה לבנות בסיס.", "מה נותן לכם יציבות, ומה מרגיש נוקשה?"],
+  5: ["כאן יש תנועה ושינוי.", "כמה חופש כל אחד צריך כדי להרגיש קרוב?"],
+  6: ["כאן יש חום, בית ואחריות.", "איך כל אחד מקבל אהבה בצורה הכי טובה?"],
+  7: ["כאן יש עומק ושקט.", "על מה עוד לא דיברתם עד הסוף?"],
+  8: ["כאן יש כוח ומימוש.", "איך אתם מחליטים יחד על כסף, זמן ושליטה?"],
+  9: ["כאן יש חמלה וסגירת מעגלים.", "מה אפשר כבר לשחרר ביניכם?"],
+};
+
+function renderCouple(rows, names) {
+  const head = element("div", "", "couple-row couple-head");
+  head.append(element("span", "נתון"), element("span", names[0]), element("span", names[1]), element("span", "יחד"));
+  const table = element("div", "", "panel couple-table");
+  table.appendChild(head);
+  rows.forEach((row) => {
+    const [title, about] = COUPLE_ROW[row.key];
+    const [together, question] = TOGETHER_MEANING[row.together.number];
+    const item = element("details");
+    const summary = element("summary", "", "couple-row");
+    summary.append(element("b", title), element("span", `${row.first}`), element("span", `${row.second}`), element("strong", shown(row.together)));
+    item.append(summary, element("p", `${about} ${together}`), element("p", `שאלה לשיחה: ${question}`));
+    table.appendChild(item);
+  });
+  $("#coupleResult").replaceChildren(table, element("p", "לחיצה על שורה פותחת אותה. להשראה ולשיחה, לא פסק דין על הקשר.", "note"));
+}
+
+$("#coupleForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const people = [...event.target.querySelectorAll("fieldset")].map((set) =>
+    Object.fromEntries([...set.querySelectorAll("input")].map((input) => [input.name, input.value.trim()])));
+  const status = $("#coupleStatus");
+  status.textContent = "";
+  try {
+    const response = await fetch("/v1/numerology/couple", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ first: people[0], second: people[1] }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "כדאי לבדוק את הפרטים.");
+    renderCouple(data.rows, people.map((person) => person.first_name));
+  } catch (e) {
+    $("#coupleResult").replaceChildren();
+    status.textContent = e.message;
+  }
+});

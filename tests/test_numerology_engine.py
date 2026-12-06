@@ -62,3 +62,16 @@ def test_chart_compounds_and_life_periods():
     assert [p["pinnacle"]["number"] for p in chart["periods"]] == [9, 7, 7, 4]
     assert [p["challenge"] for p in chart["periods"]] == [3, 5, 2, 2]
     assert [p["current"] for p in chart["periods"]] == [False, True, False, False]
+
+
+def test_couple_rows_sit_side_by_side_and_add_up():
+    from guardian_core.numerology import calculate_couple
+
+    rows = calculate_couple(
+        first={"first_name": "דנה", "last_name": "לוי", "birth_date": date(1990, 3, 15)},
+        second={"first_name": "יואב", "last_name": "כהן", "birth_date": date(1988, 11, 2)},
+        today=date(2026, 6, 1),
+    )
+    assert [r["key"] for r in rows] == ["first_name", "birth_day", "destiny", "vowels", "consonants", "full_name", "year"]
+    assert rows[1] == {"key": "birth_day", "first": 6, "second": 2, "together": {"compound": 8, "number": 8}}
+    assert all(r["together"]["compound"] == r["first"] + r["second"] for r in rows)

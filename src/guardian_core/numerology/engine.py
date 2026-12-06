@@ -165,3 +165,32 @@ def calculate_chart(*, first_name: str, last_name: str, birth_date: date, today:
         "day": profile.cycle.day_extended,
         "periods": life_periods(birth_date, today),
     }
+
+
+_VOWELS = "אהוי"
+COUPLE_ROWS = ("first_name", "birth_day", "destiny", "vowels", "consonants", "full_name", "year")
+
+
+def _person_numbers(first_name: str, last_name: str, birth_date: date, today: date) -> dict:
+    if gematria(first_name) == 0:
+        raise ValueError("full_name must contain Hebrew letters")
+    full_name = f"{first_name} {last_name}".strip()
+    profile = calculate_profile(birth_date=birth_date, full_name=full_name, today=today)
+    return {
+        "first_name": profile.first_name_number,
+        "birth_day": profile.birth_day,
+        "destiny": profile.destiny_path,
+        "vowels": reduce_number(gematria("".join(c for c in full_name if c in _VOWELS))),
+        "consonants": reduce_number(gematria("".join(c for c in full_name if c not in _VOWELS))),
+        "full_name": profile.full_name_number,
+        "year": profile.cycle.year_classic,
+    }
+
+
+def calculate_couple(*, first: dict, second: dict, today: date | None = None) -> list[dict]:
+    """Each person's numbers side by side; "together" is the sum of the two.
+    Each person is a dict of first_name, last_name and birth_date.
+    """
+    today = today or date.today()
+    a, b = (_person_numbers(p["first_name"], p["last_name"], p["birth_date"], today) for p in (first, second))
+    return [{"key": key, "first": a[key], "second": b[key], "together": _compound(a[key] + b[key])} for key in COUPLE_ROWS]
