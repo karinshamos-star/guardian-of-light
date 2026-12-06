@@ -455,22 +455,24 @@ summary.couple-row strong { font-family: var(--heading); font-size: 1.3rem; }
 .sprig::before, .sprig::after { content: ""; position: absolute; z-index: -1; bottom: 8px; width: 56px; height: 104px; opacity: .3; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 120'><g fill='%23b777ae'><path d='M30 118C30 80 32 40 40 4' fill='none' stroke='%23b777ae' stroke-width='2'/><ellipse cx='22' cy='98' rx='14' ry='5' transform='rotate(-35 22 98)'/><ellipse cx='40' cy='84' rx='14' ry='5' transform='rotate(35 40 84)'/><ellipse cx='21' cy='68' rx='14' ry='5' transform='rotate(-35 21 68)'/><ellipse cx='40' cy='54' rx='14' ry='5' transform='rotate(35 40 54)'/><ellipse cx='26' cy='38' rx='14' ry='5' transform='rotate(-35 26 38)'/><ellipse cx='42' cy='24' rx='14' ry='5' transform='rotate(35 42 24)'/></g></svg>") center / contain no-repeat; pointer-events: none; }
 .sprig::before { left: 8px; }
 .sprig::after { right: 8px; transform: scaleX(-1); }
-.person-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; width: min(100%, 830px); margin: 0 auto; padding: 12px 30px; border: 1.5px solid #fff; border-radius: 999px; background: var(--pearl); box-shadow: 0 10px 24px rgba(122,62,120,.2); font-size: 20px; font-weight: 700; }
+.person-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; width: min(100%, 830px); margin: 0 auto; padding: 8px 30px; min-height: 66px; border: 1.5px solid #fff; border-radius: 999px; background: var(--pearl); box-shadow: 0 10px 24px rgba(122,62,120,.2); font-size: 20px; font-weight: 700; }
 .person-bar[hidden] { display: none; }
 .person-bar__who, .person-bar__date { display: flex; align-items: center; gap: 10px; }
 .person-bar .icon svg { width: 24px; height: 24px; }
 .person-bar .secondary { display: inline-flex; align-items: center; gap: 8px; }
-.destiny-hero { display: flex; align-items: center; gap: 30px; min-height: 190px; padding: 22px 36px; border: 2px solid #f0cf9f; border-radius: 28px; background: radial-gradient(120% 90% at 20% 80%, rgba(255,214,235,.8), transparent 60%), linear-gradient(120deg, #efd9ef, #fbeff2 55%, #f4e0ec); box-shadow: 0 12px 28px rgba(122,62,120,.2); }
+.destiny-hero { display: flex; align-items: center; gap: 30px; min-height: 192px; padding: 16px 40px; position: relative; overflow: hidden; isolation: isolate; border: 2px solid #f0cf9f; border-radius: 28px; background: radial-gradient(120% 90% at 20% 80%, rgba(255,214,235,.8), transparent 60%), linear-gradient(120deg, #efd9ef, #fbeff2 55%, #f4e0ec); box-shadow: 0 12px 28px rgba(122,62,120,.2); }
 .destiny-hero__circle { display: grid; flex: none; place-items: center; width: 138px; height: 138px; border: 3px solid #e7b783; border-radius: 50%; background: radial-gradient(circle, #fffaf6, #f6e2ec); box-shadow: 0 0 0 8px rgba(255,255,255,.55), 0 0 26px rgba(237,190,132,.8); font-family: var(--heading); font-size: 78px; line-height: 1; }
+.destiny-hero::before { content: ""; position: absolute; z-index: -1; inset-block: -40px; inset-inline-end: -30px; width: 330px; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(240,200,150,.55) 0 4deg, transparent 4deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%); mask-image: radial-gradient(circle, #000 20%, transparent 68%); }
+.destiny-hero::after { content: ""; position: absolute; z-index: -1; inset-block-end: 0; inset-inline-start: 18px; width: 170px; height: 120px; opacity: .8; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 170 120'><g fill='%23f3c9e4' stroke='%23d79ac8' stroke-width='1.5'><path d='M85 112C60 100 50 70 85 22C120 70 110 100 85 112Z'/><path d='M85 112C45 108 22 80 20 52C55 58 80 80 85 112Z'/><path d='M85 112C125 108 148 80 150 52C115 58 90 80 85 112Z'/><path d='M85 112C40 114 10 98 4 78C40 76 70 90 85 112Z'/><path d='M85 112C130 114 160 98 166 78C130 76 100 90 85 112Z'/></g></svg>") center bottom / contain no-repeat; }
 .destiny-hero__title { display: flex; align-items: center; gap: 18px; font-size: 34px; }
 .destiny-hero__title .chip { padding: 4px 22px; font-size: 30px; background: #e9d5ea; color: #471348; }
 .destiny-hero p { font-size: 21px; max-width: 640px; }
 .core-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.page__body .number-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 18px 20px 22px; text-align: center; }
+.page__body .number-card { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 20px 16px; text-align: center; }
 .icon-title { display: flex; align-items: center; justify-content: flex-start; gap: 10px; margin: 0; font-family: var(--heading); font-size: 22px; }
-.number-card .number-card__value { align-self: center; min-width: 140px; padding: 2px 28px; border-radius: 999px; background: #eedcee; font-size: 44px; }
+.number-card .number-card__value { align-self: center; min-width: 140px; padding: 0 28px; border-radius: 999px; background: #eedcee; font-size: 40px; line-height: 1.25; }
 .number-card hr { width: 100%; border: 0; border-top: 1px solid var(--border); }
-.number-card p { font-size: 17px; }
+.number-card p { font-size: 16px; line-height: 1.4; }
 .number-card__more summary { cursor: pointer; color: var(--soft-plum); font-size: 15px; font-weight: 700; }
 .number-card__more p { margin-top: 6px; }
 .divider { display: flex; align-items: center; gap: 18px; justify-content: center; }
@@ -482,9 +484,13 @@ summary.couple-row strong { font-family: var(--heading); font-size: 1.3rem; }
   .destiny-hero { flex-direction: column; text-align: center; padding: 20px 16px; }
   .destiny-hero__title { flex-direction: column; gap: 6px; font-size: 28px; }
   .core-grid { grid-template-columns: minmax(0, 1fr); }
+  .destiny-hero::after { display: none; }
 }
 @media (min-width: 981px) {
-  #numerologyPage .hero { min-height: 208px; padding-top: 22px; }
+  #numerologyPage .hero { min-height: 175px; padding-top: 22px; }
   #numerologyPage .hero h1 { font-size: 46px; }
   #numberBody { max-width: 1168px; margin-top: -48px; gap: 20px; padding: 0 14px 24px; }
 }
+
+.close-section { display: inline-flex; align-items: center; gap: 8px; margin: 14px auto 0; }
+.close-row { display: flex; justify-content: center; }

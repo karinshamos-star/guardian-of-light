@@ -121,7 +121,32 @@ function renderChart(chart) {
   now.append(divider, element("p", `המחזור האישי שלך בגיל ${chart.age}, לפי התאריך של היום.`), cycle);
 
   $("#numberResult").replaceChildren(hero, core, now, periodsSection(chart),
-    element("p", "להשראה ולהתבוננות, לא תחזית ולא ייעוץ.", "note"));
+    element("p", "להשראה ולהתבוננות, לא תחזית ולא ייעוץ.", "note"), closeRow(closePerson));
+}
+
+function closeRow(action) {
+  const row = element("div", "", "close-row");
+  const button = element("button", "סגירת המקטע", "secondary close-section");
+  button.type = "button";
+  button.addEventListener("click", action);
+  row.appendChild(button);
+  return row;
+}
+
+function closePerson() {
+  $("#numberResult").replaceChildren();
+  $("#personBar").hidden = true;
+  $("#numberForm").reset();
+  $("#numberStatus").textContent = "";
+  $("#numberForm").hidden = false;
+  $("#numerologyPage").scrollTo?.({ top: 0, behavior: "smooth" });
+}
+
+function closeCouple() {
+  $("#coupleResult").replaceChildren();
+  $("#coupleForm").reset();
+  $("#coupleStatus").textContent = "";
+  $("#coupleForm").scrollIntoView({ block: "center", behavior: "smooth" });
 }
 
 function showPerson(name, date) {
@@ -200,7 +225,7 @@ function renderCouple(rows, names) {
     item.append(summary, element("p", `${about} ${together}`), element("p", `שאלה לשיחה: ${question}`));
     table.appendChild(item);
   });
-  $("#coupleResult").replaceChildren(table, element("p", "לחיצה על שורה פותחת אותה. להשראה ולשיחה, לא פסק דין על הקשר.", "note"));
+  $("#coupleResult").replaceChildren(table, element("p", "לחיצה על שורה פותחת אותה. להשראה ולשיחה, לא פסק דין על הקשר.", "note"), closeRow(closeCouple));
 }
 
 $("#coupleForm").addEventListener("submit", async (event) => {
