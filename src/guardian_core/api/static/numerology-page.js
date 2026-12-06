@@ -27,23 +27,52 @@ const CHALLENGE_MEANING = {
 
 const shown = ({ compound, number }) => (compound === number ? `${number}` : `${compound}/${number}`);
 
-function numberCard(title, value, number, extra = "") {
+const ICONS = {
+  person: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-8 15-8 16 0"/>',
+  calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  edit: '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>',
+  lotus: '<path d="M12 5c3 3 3 8 0 12-3-4-3-9 0-12zM12 17c-5 0-8-3-9-8 4 0 8 3 9 8zM12 17c5 0 8-3 9-8-4 0-8 3-9 8z"/>',
+  power: '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  sprout: '<path d="M12 21v-9M12 12C12 8 9 6 4 6c0 4 3 6 8 6zM12 12c0-4 3-6 8-6 0 4-3 6-8 6z"/>',
+  moon: '<path d="M20 15A9 9 0 1 1 10 3a7 7 0 0 0 10 12z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+};
+// What each core number is, in a line. DRAFT wording, waiting for approval.
+const CORE_ABOUT = {
+  destiny: "הכיוון שחוזר ומופיע לאורך החיים.",
+  birth_day: "הצד שבא לידי ביטוי בחיי היומיום.",
+  name: "האופן שבו את מופיעה בעולם.",
+  power: "מה שמחבר בין השם לשביל הגורל.",
+};
+// A phrase for each number when it is a period of time. DRAFT wording.
+const TIME_MEANING = {
+  1: "זמן של התחלות ויוזמה.", 2: "זמן של הקשבה ושיתוף.", 3: "זמן לביטוי, יצירה ושמחה.",
+  4: "זמן לבנות ולסדר.", 5: "זמן של תנועה ושינוי.", 6: "זמן של בית, קרבה ואחריות.",
+  7: "זמן של שקט, עומק ולמידה.", 8: "זמן של כוח, מימוש ותוצאות.", 9: "זמן של סיכום, שחרור והשלמה.",
+};
+
+function iconTitle(paths, text, tag = "h3") {
+  const head = element(tag, "", "icon-title");
+  head.append(element("span", text), icon(paths));
+  return head;
+}
+
+function coreCard(title, iconPaths, value, number, about) {
   const [word, meaning] = NUMBER_MEANING[number];
-  const card = element("article", "", "panel number-card");
-  card.append(element("h3", title), element("b", value, "number-card__value"), element("span", word, "chip"), element("p", meaning));
-  if (extra) card.appendChild(element("small", extra));
+  const card = element("article", "", "panel number-card sprig");
+  const more = element("details", "", "number-card__more");
+  more.append(element("summary", `${word}: מה זה אומר עליי`), element("p", meaning));
+  card.append(iconTitle(iconPaths, title), element("b", value, "number-card__value"), element("hr"), element("p", about), more);
   return card;
 }
 
-function numberSection(title, note, cards) {
-  const section = element("section", "", "number-section");
-  const grid = element("div", "", "number-grid");
-  grid.append(...cards);
-  section.append(element("h2", title), element("p", note), grid);
-  return section;
+function timeCard(title, iconPaths, number) {
+  const card = element("article", "", "panel number-card sprig");
+  card.append(iconTitle(iconPaths, title), element("b", `${number}`, "number-card__value"), element("hr"), element("p", TIME_MEANING[number]));
+  return card;
 }
 
-function renderChart(chart) {
+function periodsSection(chart) {
   const periods = chart.periods.map((period) => {
     const range = period.to_age === null ? `מגיל ${period.from_age}` : `גילאי ${period.from_age} עד ${period.to_age}`;
     const card = element("article", "", period.current ? "panel period is-current" : "panel period");
@@ -56,22 +85,60 @@ function renderChart(chart) {
     );
     return card;
   });
-  $("#numberResult").replaceChildren(
-    numberSection("המספרים שלך", "מתוך השם ותאריך הלידה.", [
-      numberCard("שביל הגורל", shown(chart.destiny), chart.destiny.number),
-      numberCard("יום הלידה", shown(chart.birth_day), chart.birth_day.number),
-      numberCard("מספר השם", shown(chart.name), chart.name.number, `שם פרטי: ${shown(chart.first_name)}`),
-      numberCard("מספר הכוח", `${chart.power}`, chart.power),
-    ]),
-    numberSection("עכשיו", `בגיל ${chart.age}, לפי התאריך של היום.`, [
-      numberCard("השנה האישית", `${chart.year}`, chart.year),
-      numberCard("החודש האישי", `${chart.month}`, chart.month),
-      numberCard("היום האישי", `${chart.day}`, chart.day),
-    ]),
-    numberSection("ציר החיים", "ארבע תקופות. בכל אחת פסגה (מה שנפתח) ואתגר (מה שמתאמנים בו).", periods),
-    element("p", "להשראה ולהתבוננות, לא תחזית ולא ייעוץ.", "note"),
-  );
+  const section = element("section", "", "number-section");
+  const grid = element("div", "", "number-grid");
+  grid.append(...periods);
+  section.append(element("h2", "ציר החיים"), element("p", "ארבע תקופות. בכל אחת פסגה (מה שנפתח) ואתגר (מה שמתאמנים בו)."), grid);
+  return section;
 }
+
+function renderChart(chart) {
+  const [word, meaning] = NUMBER_MEANING[chart.destiny.number];
+  const hero = element("section", "", "destiny-hero sprig");
+  const circle = element("b", `${chart.destiny.number}`, "destiny-hero__circle");
+  const text = element("div");
+  const title = element("h2", "", "destiny-hero__title");
+  title.append(element("span", "שביל הגורל ✦"), element("span", shown(chart.destiny), "chip"));
+  text.append(title, element("p", `${CORE_ABOUT.destiny} ${word}: ${meaning}`));
+  hero.append(circle, text);
+
+  const core = element("div", "", "core-grid");
+  core.append(
+    coreCard("יום הלידה", ICONS.calendar, shown(chart.birth_day), chart.birth_day.number, CORE_ABOUT.birth_day),
+    coreCard("מספר השם", ICONS.lotus, shown(chart.name), chart.name.number, CORE_ABOUT.name),
+    coreCard("מספר הכוח", ICONS.power, `${chart.power}`, chart.power, CORE_ABOUT.power),
+  );
+
+  const now = element("section", "", "number-section now");
+  const divider = element("h2", "", "divider");
+  divider.append(element("span", "עכשיו ✦"));
+  const cycle = element("div", "", "core-grid");
+  cycle.append(
+    timeCard("השנה האישית", ICONS.sprout, chart.year),
+    timeCard("החודש האישי", ICONS.moon, chart.month),
+    timeCard("היום האישי", ICONS.sun, chart.day),
+  );
+  now.append(divider, element("p", `המחזור האישי שלך בגיל ${chart.age}, לפי התאריך של היום.`), cycle);
+
+  $("#numberResult").replaceChildren(hero, core, now, periodsSection(chart),
+    element("p", "להשראה ולהתבוננות, לא תחזית ולא ייעוץ.", "note"));
+}
+
+function showPerson(name, date) {
+  $("#barName").replaceChildren(icon(ICONS.person), element("span", name));
+  $("#barDate").replaceChildren(icon(ICONS.calendar),
+    element("span", new Intl.DateTimeFormat("he-IL", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(date)).replaceAll("/", ".")));
+  const edit = $("#editDetails");
+  edit.replaceChildren(element("span", "עריכת פרטים"), icon(ICONS.edit));
+  $("#personBar").hidden = false;
+  $("#numberForm").hidden = true;
+}
+
+$("#editDetails").addEventListener("click", () => {
+  $("#numberForm").hidden = false;
+  $("#personBar").hidden = true;
+  $("#firstName").focus();
+});
 
 $("#numberForm").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -90,6 +157,7 @@ $("#numberForm").addEventListener("submit", async (event) => {
     const data = await response.json();
     if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "כדאי לבדוק את הפרטים.");
     renderChart(data);
+    showPerson(`${$("#firstName").value.trim()} ${$("#lastName").value.trim()}`.trim(), $("#birthDate").value);
   } catch (e) {
     $("#numberResult").replaceChildren();
     status.textContent = e.message;
