@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap">
-  <link rel="stylesheet" href="/static/world-demo.css?v=177">
+  <link rel="stylesheet" href="/static/world-demo.css?v=181">
 </head>
 <body>
 <main class="world" id="world">
@@ -145,37 +145,54 @@
   <div class="home page" id="numerologyPage" hidden>
     <header class="hero">
       <h1>המספרים שלי ✨</h1>
-      <p>שם ותאריך לידה, כשפה להתבוננות. הפרטים נשלחים לחישוב ולא נשמרים.</p>
+      <p>גלי את השפה הנומרולוגית האישית שלך.</p>
     </header>
     <div class="page__body" id="numberBody">
-      <form class="panel number-form" id="numberForm">
-        <label>שם פרטי<input id="firstName" required maxlength="40" autocomplete="off"></label>
-        <label>שם משפחה<input id="lastName" maxlength="40" autocomplete="off"></label>
-        <label>תאריך לידה<input id="birthDate" type="date" required min="1900-01-01"></label>
-        <button type="submit" class="primary">לחשב</button>
-        <p class="error" id="numberStatus" role="alert"></p>
-      </form>
+      <section class="panel form-card" id="mapCard">
+        <svg class="form-card__art art-map" viewBox="0 0 220 280" aria-hidden="true">
+          <g fill="none" stroke="#e7b783" stroke-width="1.2" opacity=".8"><circle cx="110" cy="105" r="78"/><circle cx="110" cy="105" r="52"/><circle cx="110" cy="53" r="26"/><circle cx="110" cy="157" r="26"/><circle cx="65" cy="79" r="26"/><circle cx="155" cy="79" r="26"/><circle cx="65" cy="131" r="26"/><circle cx="155" cy="131" r="26"/></g>
+          <g font-family="Frank Ruhl Libre, serif" font-size="30" fill="#5a2a5c" text-anchor="middle"><text x="110" y="30">9</text><text x="190" y="80">1</text><text x="30" y="80">3</text><text x="188" y="150">8</text><text x="40" y="150">6</text></g>
+          <g fill="#f3c2e2" stroke="#c97fbf" stroke-width="1.5"><path d="M110 262C90 250 84 220 110 180C136 220 130 250 110 262Z"/><path d="M110 262C78 258 58 236 56 212C86 216 106 238 110 262Z"/><path d="M110 262C142 258 162 236 164 212C134 216 114 238 110 262Z"/><path d="M110 262C72 264 50 250 44 232C76 230 100 244 110 262Z" opacity=".8"/><path d="M110 262C148 264 170 250 176 232C144 230 120 244 110 262Z" opacity=".8"/></g>
+        </svg>
+        <svg class="form-card__sprig" viewBox="0 0 60 120" aria-hidden="true"><g fill="#c9a2e0" stroke="none"><path d="M30 118C30 80 32 40 40 4" fill="none" stroke="#b58bd6" stroke-width="2"/><ellipse cx="22" cy="98" rx="14" ry="5" transform="rotate(-35 22 98)"/><ellipse cx="40" cy="84" rx="14" ry="5" transform="rotate(35 40 84)"/><ellipse cx="21" cy="68" rx="14" ry="5" transform="rotate(-35 21 68)"/><ellipse cx="40" cy="54" rx="14" ry="5" transform="rotate(35 40 54)"/><ellipse cx="26" cy="38" rx="14" ry="5" transform="rotate(-35 26 38)"/><ellipse cx="42" cy="24" rx="14" ry="5" transform="rotate(35 42 24)"/></g></svg>
+        <h2 class="form-card__title">המפה הנומרולוגית שלי <span class="spark">✦</span></h2>
+        <p class="form-card__sub">הזיני את פרטייך כדי ליצור את המפה הנומרולוגית האישית שלך.</p>
+        <form class="number-form" id="numberForm">
+          <label>שם פרטי<input id="firstName" required maxlength="40" autocomplete="off"></label>
+          <label>שם משפחה<input id="lastName" maxlength="40" autocomplete="off"></label>
+          <label>תאריך לידה<input id="birthDate" type="date" required min="1900-01-01"></label>
+          <button type="submit" class="primary wide">ליצירת המפה שלי</button>
+          <p class="privacy">🔒 הפרטים משמשים לחישוב בלבד ולא נשמרים</p>
+          <p class="error" id="numberStatus" role="alert"></p>
+        </form>
+      </section>
       <div class="person-bar" id="personBar" hidden>
         <span class="person-bar__who" id="barName"></span>
         <span class="person-bar__date" id="barDate"></span>
         <button type="button" class="secondary" id="editDetails"></button>
       </div>
       <div id="numberResult" aria-live="polite"></div>
-      <section class="number-section">
-        <h2>התאמה זוגית</h2>
-        <p>המספרים של שניכם זה לצד זה, כנקודת פתיחה לשיחה. כדאי להזין פרטים של אדם אחר רק בהסכמה. הפרטים לא נשמרים.</p>
-        <form class="panel couple-form" id="coupleForm">
-          <fieldset><legend>אני</legend>
+      <section class="panel form-card couple-card" id="coupleCard">
+        <svg class="form-card__art art-moon" viewBox="0 0 200 300" aria-hidden="true">
+          <g fill="#d9b6f0" stroke="#e0a971" stroke-width="2"><path d="M96 40C48 44 22 90 34 132C50 170 96 178 124 156C90 150 66 118 74 84C78 66 86 52 96 40Z"/><path d="M130 100C170 108 190 148 176 186C162 222 124 236 98 220C128 212 146 184 140 154C138 134 134 116 130 100Z"/></g>
+          <path d="M98 110l6 18 18 6-18 6-6 18-6-18-18-6 18-6z" fill="#e5b27a"/>
+          <g fill="#c9a2e0"><path d="M40 280C34 240 50 210 70 190C76 224 66 256 40 280Z"/><path d="M60 290C70 250 96 232 118 228C108 262 88 284 60 290Z"/><path d="M28 250C14 232 14 210 22 196C38 208 42 232 28 250Z"/></g>
+        </svg>
+        <h2 class="form-card__title">התאמה זוגית <span class="spark">♡</span></h2>
+        <p class="form-card__sub">גלי את ההתאמה הנומרולוגית בין שני אנשים: דפוסים משלימים, חוזקות ואתגרי הקשר. כדאי להזין פרטים של אדם אחר רק בהסכמה.</p>
+        <form class="couple-form" id="coupleForm">
+          <fieldset class="person-card"><legend>אני</legend>
             <label>שם פרטי<input name="first_name" required maxlength="40" autocomplete="off"></label>
             <label>שם משפחה<input name="last_name" maxlength="40" autocomplete="off"></label>
             <label>תאריך לידה<input name="birth_date" type="date" required min="1900-01-01"></label>
           </fieldset>
-          <fieldset><legend>מי שאיתי</legend>
+          <fieldset class="person-card"><legend>בן/בת הזוג</legend>
             <label>שם פרטי<input name="first_name" required maxlength="40" autocomplete="off"></label>
             <label>שם משפחה<input name="last_name" maxlength="40" autocomplete="off"></label>
             <label>תאריך לידה<input name="birth_date" type="date" required min="1900-01-01"></label>
           </fieldset>
-          <button type="submit" class="primary">לראות את המספרים יחד</button>
+          <button type="submit" class="primary wide">לראות את ההתאמה שלנו</button>
+          <p class="privacy">🔒 הפרטים משמשים לחישוב בלבד ולא נשמרים</p>
           <p class="error" id="coupleStatus" role="alert"></p>
         </form>
         <div id="coupleResult" aria-live="polite"></div>
@@ -221,9 +238,9 @@
   </section>
 
 </main>
-<script src="/static/day-message.js?v=177"></script>
-<script src="/static/pages.js?v=177"></script>
-<script src="/static/world-demo.js?v=177"></script>
-<script src="/static/numerology-page.js?v=177"></script>
+<script src="/static/day-message.js?v=181"></script>
+<script src="/static/pages.js?v=181"></script>
+<script src="/static/world-demo.js?v=181"></script>
+<script src="/static/numerology-page.js?v=181"></script>
 </body>
 </html>

@@ -494,3 +494,35 @@ summary.couple-row strong { font-family: var(--heading); font-size: 1.3rem; }
 
 .close-section { display: inline-flex; align-items: center; gap: 8px; margin: 14px auto 0; }
 .close-row { display: flex; justify-content: center; }
+
+/* form state, from the reference */
+.page__body .form-card { position: relative; display: block; overflow: hidden; padding: 22px 28px 20px; border: 1.5px solid #fff; border-radius: 28px; background: linear-gradient(160deg,#fbeaf4,#f5e3f3 60%,#efdcf2); box-shadow: 0 12px 30px rgba(122,62,120,.2); }
+.page__body .form-card .form-card__title { justify-content: center; gap: 10px; margin: 0; font-family: var(--heading); font-size: 38px; text-align: center; color: #3a123c; }
+.form-card__title .spark { color: #e5a95f; font-size: .75em; }
+.page__body .form-card .form-card__sub { margin: 6px 0 16px; font-size: 19px; text-align: center; }
+.form-card__art { position: absolute; left: 14px; bottom: 8px; width: 210px; pointer-events: none; }
+.art-map { top: 18px; height: calc(100% - 30px); }
+.art-moon { top: 70px; height: calc(100% - 90px); width: 190px; }
+.form-card__sprig { position: absolute; right: 8px; bottom: 30px; width: 62px; opacity: .55; pointer-events: none; }
+.form-card .number-form, .form-card .couple-form { margin-left: 230px; margin-top: 0; }
+.page__body .form-card .number-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; }
+.form-card label { display: grid; gap: 6px; font-size: 18px; font-weight: 700; }
+.form-card input { padding: 10px 14px; border: 1px solid #e3cfe3; border-radius: 14px; background: #fffafb; font: inherit; box-shadow: inset 0 1px 3px rgba(122,62,120,.1); }
+.form-card .wide { grid-column: 1 / -1; width: 100%; padding: 12px; font-size: 24px; font-family: var(--heading); }
+.form-card .privacy { grid-column: 1 / -1; margin: 2px 0 0; text-align: center; font-size: 15px; }
+.page__body .form-card .couple-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.person-card { display: grid; gap: 10px; padding: 0 0 14px !important; border: 1px solid #ecd9ec !important; border-radius: 16px; background: rgba(255,255,255,.55); overflow: hidden; }
+.person-card legend { float: none; width: 100%; box-sizing: border-box; margin: 0 0 4px; padding: 10px 18px; background: #ecd5ec; font-size: 22px; }
+.person-card label { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0 18px; font-size: 17px; }
+.couple-card #coupleResult { margin-top: 16px; }
+#numberBody { gap: 22px; }
+@media (min-width: 981px) {
+  #numerologyPage .hero { min-height: 212px; }
+  #numberBody { margin-top: -65px; }
+}
+@media (max-width: 900px) {
+  .form-card__art, .form-card__sprig { display: none; }
+  .form-card .number-form, .form-card .couple-form { margin-left: 0; }
+  .page__body .form-card .number-form, .page__body .form-card .couple-form { grid-template-columns: minmax(0, 1fr); }
+  .form-card__title { font-size: 30px; }
+}

@@ -138,7 +138,7 @@ function closePerson() {
   $("#personBar").hidden = true;
   $("#numberForm").reset();
   $("#numberStatus").textContent = "";
-  $("#numberForm").hidden = false;
+  $("#mapCard").hidden = false;
   $("#numerologyPage").scrollTo?.({ top: 0, behavior: "smooth" });
 }
 
@@ -156,11 +156,11 @@ function showPerson(name, date) {
   const edit = $("#editDetails");
   edit.replaceChildren(element("span", "עריכת פרטים"), icon(ICONS.edit));
   $("#personBar").hidden = false;
-  $("#numberForm").hidden = true;
+  $("#mapCard").hidden = true;
 }
 
 $("#editDetails").addEventListener("click", () => {
-  $("#numberForm").hidden = false;
+  $("#mapCard").hidden = false;
   $("#personBar").hidden = true;
   $("#firstName").focus();
 });
